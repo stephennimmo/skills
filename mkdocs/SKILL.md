@@ -21,7 +21,7 @@ Prefer markdown extensions and theme features over custom HTML/JS/CSS for site f
 ## Creating a Site
 
 ```shell
-ORG=exarep
+ORG=example
 SITE_DIR=~/projects/github/${ORG}/${ORG}.github.io
 mkdir -p ${SITE_DIR} && cd ${SITE_DIR}
 git init

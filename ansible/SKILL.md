@@ -19,7 +19,7 @@ Follow the `git` skill for secrets, `.yaml` naming and commits.
 Ansible projects live in repositories prefixed with `iac-` under the organization folder `~/projects/github/${organization_name}/iac-${project_name}`.
 
 ```shell
-ORG=exarep
+ORG=example
 PROJECT=platform
 REPO_DIR=~/projects/github/${ORG}/iac-${PROJECT}
 mkdir -p ${REPO_DIR} && cd ${REPO_DIR}
