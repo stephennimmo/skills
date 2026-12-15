@@ -5,8 +5,9 @@ Checks:
   - every skill folder has a SKILL.md whose frontmatter `name` matches the
     folder and whose `description` is not empty
   - every "`<name>` skill" reference points to a skill that exists
-  - every templates/<file> mentioned in a SKILL.md exists, and every file in a
-    skill's templates/ folder is mentioned in its SKILL.md
+  - every templates/<path> mentioned in a SKILL.md exists, and every file under a
+    skill's templates/ folder is mentioned in its SKILL.md (by name, by path, or
+    by its templates/<folder>/)
   - every skill is listed in the README skills table
   - Markdown tables (outside code fences) have aligned rows and use only
     :---, :---: or ---: separator cells
@@ -20,7 +21,7 @@ from pathlib import Path
 
 SEPARATOR_CELL = re.compile(r"^(:---|:---:|---:)$")
 SKILL_REF = re.compile(r"`([a-z0-9-]+)` skill")
-TEMPLATE_REF = re.compile(r"templates/([A-Za-z0-9._-]+)")
+TEMPLATE_REF = re.compile(r"templates/([A-Za-z0-9._/-]+)")
 
 
 def parse_frontmatter(text):
@@ -98,12 +99,19 @@ def main(root):
                 errors.append(f"{rel}: references unknown skill `{ref}`")
 
         templates = skill / "templates"
-        for ref in sorted(set(TEMPLATE_REF.findall(text))):
-            if not (templates / ref).is_file():
+        for ref in sorted(set(r.rstrip(".") for r in TEMPLATE_REF.findall(text))):
+            if not (templates / ref).exists():
                 errors.append(f"{rel}: references missing template templates/{ref}")
         if templates.is_dir():
-            for template in sorted(p for p in templates.iterdir() if p.is_file()):
-                if f"`{template.name}`" not in text and f"templates/{template.name}" not in text:
+            for template in sorted(p for p in templates.rglob("*") if p.is_file()):
+                inner = template.relative_to(templates)
+                folder = f"templates/{inner.parent.as_posix()}/" if inner.parent != Path(".") else None
+                mentioned = (
+                    f"`{template.name}`" in text
+                    or f"templates/{inner.as_posix()}" in text
+                    or (folder is not None and folder in text)
+                )
+                if not mentioned:
                     errors.append(f"{template.relative_to(root)}: not mentioned in {skill.name}/SKILL.md")
 
     readme = root / "README.md"
