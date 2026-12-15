@@ -1,6 +1,6 @@
 # skills
 
-Personal [Claude Code](https://claude.com/claude-code) and [Cursor Agent](https://cursor.com) skills for Git, containers, Java, Quarkus, Angular, Ansible, Markdown, MkDocs, Red Hat branding, OpenShift documentation and OpenShift deployment work. Each folder is one skill, with a `SKILL.md` that the agent loads when the task matches the skill's description. Some skills also have a `templates/` folder of files to copy verbatim into a project.
+Personal [Claude Code](https://claude.com/claude-code) and [Cursor Agent](https://cursor.com) skills for Git, containers, Java, Quarkus, Angular, Ansible, Markdown, MkDocs, Red Hat branding, Red Hat slide decks, OpenShift documentation and OpenShift deployment work. Each folder is one skill, with a `SKILL.md` that the agent loads when the task matches the skill's description. Some skills also have a `templates/` folder of files to copy verbatim into a project, a `scripts/` folder of tools the agent runs, or an `assets/` folder of files those tools read.
 
 ## Getting Started
 
@@ -22,6 +22,7 @@ ls -l ~/.claude/skills ~/.cursor/skills
 - Rerun `./install.sh` after adding, renaming or deleting a skill. It links every folder that has a `SKILL.md` and removes links into this repository whose skill no longer exists. It is safe to run again, and `./install.sh --dry-run` shows what it would change.
 - It never touches anything else in those directories, and skips (with a message) any existing file or folder that has a skill's name.
 - It also enables the repository's pre-commit hook (`git config core.hooksPath .githooks`). The hook runs the skills check and, when [gitleaks](https://github.com/gitleaks/gitleaks) is installed (`sudo dnf install gitleaks`), scans staged changes for secrets. Bypass it once with `git commit --no-verify`.
+- `red-hat-slides` needs the Red Hat standard presentation template, which is not in git. Copy it to `red-hat-slides/assets/red-hat-standard-template.pptx` after cloning.
 - Leave `~/.claude/skills/synced/` (managed by claude.ai) and `~/.cursor/skills-cursor/` (Cursor's built-in skills) alone. Skill names here must not clash with anything in those folders.
 
 ## Skills
@@ -41,6 +42,7 @@ ls -l ~/.claude/skills ~/.cursor/skills
 | `quarkus-quinoa`   | Quarkus + Angular via Quinoa: UI in `src/main/webui`, `/api` REST root for SPA routing, dev Keycloak realm, UI routing tests                             |
 | `quarkus-rest`     | Quarkus REST APIs: Resource/Service/Repository layering, records, paging, `ErrorResponse` mappers, OpenAPI, `@RolesAllowed`, tested templates            |
 | `red-hat-branding` | Red Hat brand standards: core palette, color families, information colors, typography, links; docs and Angular overlays only when requested              |
+| `red-hat-slides`   | PowerPoint decks from the Red Hat standard template: YAML deck spec, bundled build script, slide types, content limits, visual check                     |
 
 ## Details
 
@@ -60,6 +62,8 @@ java ──► quarkus ──► quarkus-rest
 markdown ──► mkdocs
                   ┊ (optional, when asked)
          red-hat-branding
+
+red-hat-slides ──► red-hat-branding (colors for custom content)
 
 ansible          (references markdown for docs, containers for Podman)
 
@@ -82,6 +86,7 @@ openshift-deploy (deploys images from containers, configured by quarkus)
 - `markdown` applies to all Markdown writing.
 - `mkdocs` builds on `markdown` and owns Zensical docs sites (the successor to Material for MkDocs), the `mkdocs.yaml` and deploy workflow templates, and assets. Sites are not Red Hat branded by default.
 - `red-hat-branding` owns Red Hat colors, typography and brand CSS. Apply it only when the user asks (including overlaying an MkDocs site or Angular app).
+- `red-hat-slides` owns building PowerPoint decks from the Red Hat standard template with its bundled script, and defers to `red-hat-branding` for colors in custom content. The template `.pptx` is gitignored because this repository is public, so copy it into `red-hat-slides/assets/red-hat-standard-template.pptx` after cloning.
 - `containers` owns Podman, `Containerfile` and `.containerignore` naming, and Red Hat Hardened Image rules. `quarkus` and `ansible` build on it.
 - `ansible` owns Ansible project scaffolding, playbook/role conventions, FQCN usage, Vault secrets, linting, and Podman container modules. It follows `markdown` for documentation and `containers` for images.
 - `openshift-deploy` owns the `deploy/` Kustomize layout, Argo CD Applications, cluster-side config and secrets, and release promotion. It follows `containers` for the image and `quarkus` for health checks and `%prod` settings, and points to `openshift` for other OpenShift questions.
@@ -92,7 +97,7 @@ openshift-deploy (deploys images from containers, configured by quarkus)
 1. Create a folder named after the skill.
 2. Add a `SKILL.md` with `name` and `description` frontmatter. Write the description so it says when the skill should be used, since the agent relies on it to decide when to load the skill.
 3. Run `./install.sh`, and add the skill to the Skills table above.
-4. Put long, copy-as-is files (Containerfiles, config files, CI workflows) in the skill's `templates/` folder and point to them from `SKILL.md`, instead of inlining them.
+4. Put long, copy-as-is files (Containerfiles, config files, CI workflows) in the skill's `templates/` folder and point to them from `SKILL.md`, instead of inlining them. Put scripts the agent runs in `scripts/` (pin their dependencies in `scripts/requirements.txt`) and files they read in `assets/`. Gitignore any asset that must not be public.
 5. Keep each rule in exactly one skill. When skills build on each other, reference the other skill by name (for example, `quarkus-rest` says to follow `java` and `quarkus`) instead of copying its rules.
 6. The pre-commit hook runs the checks on every commit. To run them by hand:
 

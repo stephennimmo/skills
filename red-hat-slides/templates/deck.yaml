@@ -1,0 +1,116 @@
+# Reference deck spec showing every slide type and field. Build with:
+#   python ~/.claude/skills/red-hat-slides/scripts/build_deck.py deck.yaml -o deck.pptx
+
+# Master footer text. Leave empty (or omit) to remove it.
+confidential: "Red Hat Confidential"
+version: ""
+
+slides:
+  - type: title            # or title_dark
+    title: Modernizing applications with OpenShift
+    subtitle: Platform engineering kickoff
+    presenters:
+      - name: Alex Morgan
+        title: Principal Architect
+      - name: Sam Lee
+        title: Solutions Engineer
+    notes: Welcome everyone and introduce the team.
+
+  - type: agenda
+    title: What we’ll discuss today
+    items:
+      - topic: Where we are today
+        details: Current platform and pain points
+      - topic: Target architecture
+        details: OpenShift, GitOps, and observability
+      - topic: Roadmap
+        details: Phases, milestones, and owners
+
+  - type: agenda_columns
+    items: [Context, Goals, Architecture, Security, Delivery, Operations, Costs, Risks, Next steps]
+
+  - type: divider          # or divider_alt
+    section: Section 1
+    title: Where we are today
+    text: A quick look at the current state and why we need to change.
+
+  - type: bullets
+    section: Section 1
+    title: Current challenges
+    subtitle: What slows teams down
+    text: Teams spend too much time on undifferentiated infrastructure work.
+    bullets:
+      - Manual environment provisioning takes days
+      - Inconsistent configuration across clusters
+      - Limited visibility into application health
+    source: Internal platform survey, 2026
+
+  - type: two_column
+    section: Section 2
+    title: Before and after
+    subtitle: How the developer experience changes
+    columns:
+      - text: "Today:"
+        bullets: [Ticket-driven environments, Hand-built pipelines, Siloed monitoring]
+      - text: "With the platform:"
+        bullets: [Self-service namespaces, Golden-path templates, Unified dashboards]
+
+  - type: three_column
+    section: Section 2
+    title: Three pillars
+    subtitle: Our guiding principles
+    icons: true             # set false to remove the template's sample icons
+    columns:
+      - heading: Automate
+        text: Everything as code, from clusters to policies.
+      - heading: Secure
+        text: Security and compliance built into the pipeline.
+      - heading: Observe
+        text: Metrics, logs, and traces in one place.
+
+  - type: stats
+    title: Results from the pilot
+    subtitle: Three teams, eight weeks
+    stats:
+      - value: 75%
+        heading: Faster provisioning
+        text: Environments in minutes instead of days.
+      - value: 3x
+        heading: More deployments
+        text: Weekly releases became daily.
+      - value: "0"
+        heading: Config drift incidents
+        text: GitOps keeps clusters consistent.
+
+  - type: stats            # with "text", the two-stat layout with lead copy is used
+    title: Cost impact
+    text: Consolidating clusters reduced infrastructure spend while improving utilization.
+    stats:
+      - value: 40%
+        heading: Lower spend
+        text: Fewer, better-used clusters.
+      - value: 2x
+        heading: Utilization
+        text: Bin-packing across workloads.
+
+  - type: quotes
+    title: What the pilot teams said
+    quotes:
+      - text: We shipped our first feature to production on day two.
+        name: Jordan Smith
+        role: Engineering Manager, Payments
+      - text: Finally, one place to see how our services are doing.
+        name: Priya Patel
+        role: SRE Lead, Platform
+
+  - type: table
+    title: Roadmap
+    subtitle: Phased rollout
+    header: ["", Q1, Q2, Q3]
+    rows:
+      - [Platform, Cluster build-out, Multi-cluster GitOps, Disaster recovery]
+      - [Developers, Golden paths, Self-service portal, Inner-source catalog]
+      - [Operations, Observability stack, SLO dashboards, Cost reporting]
+
+  - type: closing          # or closing_dark; omit "text" to keep the Red Hat boilerplate
+    title: Thank you
