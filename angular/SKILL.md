@@ -48,14 +48,14 @@ export interface Account {
 
 ## Project Structure
 
-| Kind             | Folder                 | Generate with                                      | File                    | Class                 |
-| :---             | :---                   | :---                                               | :---                    | :---                  |
-| Page component   | `src/app/pages`        | `ng g c pages/customer-list --type=page`           | `customer-list.page.ts` | `CustomerListPage`    |
-| Shared component | `src/app/pages/shared` | `ng g c pages/shared/navbar --type=component`      | `navbar.component.ts`   | `NavbarComponent`     |
-| Service          | `src/app/services`     | `ng g s services/customer`                         | `customer.service.ts`   | `CustomerService`     |
-| Guard            | `src/app/guards`       | `ng g guard guards/admin`                          | `admin.guard.ts`        | `adminGuard` function |
-| Interceptor      | `src/app/interceptors` | `ng g interceptor interceptors/error`              | `error.interceptor.ts`  | `errorInterceptor`    |
-| Model interface  | `src/app/models`       | `ng g interface models/customer`                   | `customer.ts`           | `Customer`            |
+| Kind             | Folder                 | Generate with                                 | File                    | Class                 |
+| :---             | :---                   | :---                                          | :---                    | :---                  |
+| Page component   | `src/app/pages`        | `ng g c pages/customer-list --type=page`      | `customer-list.page.ts` | `CustomerListPage`    |
+| Shared component | `src/app/pages/shared` | `ng g c pages/shared/navbar --type=component` | `navbar.component.ts`   | `NavbarComponent`     |
+| Service          | `src/app/services`     | `ng g s services/customer`                    | `customer.service.ts`   | `CustomerService`     |
+| Guard            | `src/app/guards`       | `ng g guard guards/admin`                     | `admin.guard.ts`        | `adminGuard` function |
+| Interceptor      | `src/app/interceptors` | `ng g interceptor interceptors/error`         | `error.interceptor.ts`  | `errorInterceptor`    |
+| Model interface  | `src/app/models`       | `ng g interface models/customer`              | `customer.ts`           | `Customer`            |
 
 - Always pass `--type=page` or `--type=component` when generating a component. Angular no longer adds a suffix by default.
 - Service, guard, interceptor and resolver suffixes come from the schematic defaults set in Creating a Project. If a project lacks them, run that `ng config` loop.

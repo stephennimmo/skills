@@ -1,11 +1,28 @@
 ---
 name: quarkus
-description: Quarkus project conventions. Use when creating or changing any Quarkus project, including extensions, application.yaml configuration and profiles, dev services, Panache entities, Flyway migrations and PostgreSQL schema, test data, tests, Protobuf/gRPC definitions, and Containerfiles.
+description: Quarkus project conventions. Use when creating or changing any Quarkus project, including project creation, extensions, health checks, application.yaml configuration and profiles, dev services, Panache entities, Flyway migrations and PostgreSQL schema, test data, tests, Protobuf/gRPC definitions, and Containerfiles.
 ---
 
 Follow the `java` skill for general Java conventions (records, Optional, constructor injection, validation).
 For REST endpoints and the Resource → Service → Repository layering, also follow the `quarkus-rest` skill.
 Follow the `git` skill for secrets, README upkeep, `.yaml` naming and commits.
+
+## Creating a Project
+
+Use the latest Quarkus platform stream and the Java LTS from the `java` skill:
+
+```shell
+PROJECT=customerapi
+quarkus create app com.example:$PROJECT --no-code --java=25 \
+  --extensions=rest-jackson,smallrye-openapi,smallrye-health,hibernate-orm-panache,jdbc-postgresql,flyway,hibernate-validator,oidc,config-yaml
+cd $PROJECT
+mv src/main/resources/application.yml src/main/resources/application.yaml
+rm -r src/main/docker
+```
+
+- `quarkus create` generates `application.yml`; rename it (see the `git` skill's `.yaml` rule).
+- Delete `src/main/docker/`. Containerfiles come from this skill's templates (see Containerfiles).
+- Add the test-only dependencies from the `quarkus-rest` skill's Testing section; they are not extensions.
 
 ## Project Basics
 
@@ -17,14 +34,17 @@ Follow the `git` skill for secrets, README upkeep, `.yaml` naming and commits.
 
 Add extensions with Maven: `./mvnw quarkus:add-extension -Dextensions="<extension>"`.
 
-| Extension                       | Purpose                                      |
-| :---                            | :---                                         |
-| `quarkus-config-yaml`           | `application.yaml` configuration             |
-| `quarkus-hibernate-orm-panache` | Panache entities and repositories            |
-| `quarkus-jdbc-postgresql`       | PostgreSQL driver and dev service            |
-| `quarkus-flyway`                | Schema migrations                            |
-| `quarkus-hibernate-validator`   | Bean Validation                              |
-| `quarkus-oidc`                  | OIDC authentication and Keycloak dev service |
+| Extension                       | Purpose                                                                |
+| :---                            | :---                                                                   |
+| `quarkus-config-yaml`           | `application.yaml` configuration                                       |
+| `quarkus-rest-jackson`          | REST endpoints with JSON (pulls in `quarkus-rest`)                     |
+| `quarkus-smallrye-openapi`      | OpenAPI document and Swagger UI                                        |
+| `quarkus-smallrye-health`       | `/q/health/live` and `/q/health/ready` (readiness checks the database) |
+| `quarkus-hibernate-orm-panache` | Panache entities and repositories                                      |
+| `quarkus-jdbc-postgresql`       | PostgreSQL driver and dev service                                      |
+| `quarkus-flyway`                | Schema migrations                                                      |
+| `quarkus-hibernate-validator`   | Bean Validation                                                        |
+| `quarkus-oidc`                  | OIDC authentication and Keycloak dev service                           |
 
 ## Configuration
 
@@ -77,7 +97,9 @@ Entities are accessed only through repositories (see Repository in the `quarkus-
 - Every field has `@Column` with `name` set, plus `nullable` matching the schema.
 - Validate fields with Jakarta Validation annotations that reference messages in `ValidationMessages.properties`.
 - Fields are public.
-- Generate `equals`, `hashCode` and `toString`.
+- Map `created_at`/`updated_at` to `Instant` fields with `@CreationTimestamp` and `@UpdateTimestamp` so Hibernate maintains them. Mark `createdAt` `updatable = false`.
+- `equals` compares the ID only, and only when it is not null; `hashCode` returns `getClass().hashCode()`. Comparing every field, or hashing the ID, breaks `Set`s and Hibernate's persistence context once a new entity is saved and gets its generated ID.
+- `toString` lists the columns. Never include lazy associations.
 
 ```java
 @Entity(name = "Customer")
@@ -93,7 +115,28 @@ public class CustomerEntity {
     @Column(name = "name", nullable = false)
     public String name;
 
-    // equals, hashCode, toString
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    public Instant createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at", nullable = false)
+    public Instant updatedAt;
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof CustomerEntity other && customerId != null && customerId.equals(other.customerId);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "CustomerEntity{customerId=" + customerId + ", name='" + name + "'}";
+    }
 }
 ```
 
@@ -106,21 +149,30 @@ Use Flyway for all schema management. Migrations go in `src/main/resources/db/mi
 - Use `SERIAL` for primary keys and `INT` for foreign keys. Do not use UUID. Map these IDs to `Integer` in Java.
 - Always restart the primary key sequence at `10000000` (8 digits).
 - Use `TEXT` for alphanumeric data, not `VARCHAR`.
-- Add `created_at` and `updated_at` where it makes sense.
+- Add `created_at` and `updated_at` as `TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP` where it makes sense, never `TIMESTAMP`. The entity keeps them current (see Panache Entities).
 
 ```sql
 CREATE TABLE customer (
     customer_id SERIAL PRIMARY KEY,
-    name        TEXT      NOT NULL,
-    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    name        TEXT        NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 ALTER SEQUENCE customer_customer_id_seq RESTART 10000000;
 ```
 
+- After renaming or deleting a migration, run `./mvnw clean`. Stale copies in `target/classes` still run.
+
 ### Test data
-- Put test data in `src/main/resources/db/testdata/V999__testdata.sql`.
+- Put test data in the repeatable migration `src/main/resources/db/testdata/R__testdata.sql`. Flyway runs repeatable migrations after every versioned one, whatever the version scheme.
+- Flyway re-runs it whenever its content changes, so make every insert idempotent with `ON CONFLICT (...) DO NOTHING`:
+```sql
+INSERT INTO customer (customer_id, name) VALUES
+    (1, 'Acme Corp'),
+    (2, 'Globex')
+ON CONFLICT (customer_id) DO NOTHING;
+```
 - Use primary key values below the sequence start (for example `1`, `2`, `3`) so test rows are easy to find and delete.
 - Only `%dev` and `%test` load `db/testdata`. `%prod` never does (see Configuration).
 
@@ -128,6 +180,7 @@ ALTER SEQUENCE customer_customer_id_seq RESTART 10000000;
 
 Extensive tests are required, not optional.
 - Use `@QuarkusTest`, backed by dev services and the `db/testdata` rows. Don't mock the database.
+- Copy `templates/HealthTest.java` from this skill's folder. It checks liveness and that readiness includes the database check, which OpenShift probes rely on.
 - For REST endpoint coverage, see Testing in the `quarkus-rest` skill.
 
 ## Protobuf and gRPC

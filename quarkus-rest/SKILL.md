@@ -10,11 +10,11 @@ Follow the `quarkus` skill for project conventions (configuration, dev services,
 
 This skill's `templates/` folder holds a complete, tested subject. Read it before writing a new subject and copy its shape, renaming `Customer`/`customer` and the package:
 
-| Template               | Goes to                                                                                  |
-| :---                   | :---                                                                                     |
-| `templates/customer/`  | `com.example.${project_name}.${subject}`, plus its SQL migration and validation messages |
-| `templates/error/`     | `com.example.${project_name}.error` (once per project)                                   |
-| `templates/Roles.java` | `com.example.${project_name}.security` (once per project)                                |
+| Template               | Goes to                                                                                         |
+| :---                   | :---                                                                                            |
+| `templates/customer/`  | `com.example.${project_name}.${subject}`, plus its migration, test data and validation messages |
+| `templates/error/`     | `com.example.${project_name}.error` (once per project)                                          |
+| `templates/Roles.java` | `com.example.${project_name}.security` (once per project)                                       |
 
 `templates/customer/CustomerResourceTest.java` is the reference for endpoint tests.
 

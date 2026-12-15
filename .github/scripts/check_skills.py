@@ -12,7 +12,9 @@ Checks:
   - Markdown tables (outside code fences) have aligned rows and use only
     :---, :---: or ---: separator cells
 
-Usage: python3 .github/scripts/check_skills.py [repo_root]
+Usage: python3 .github/scripts/check_skills.py [--fix] [repo_root]
+
+  --fix  realign Markdown tables in place before checking
 """
 
 import re
@@ -40,6 +42,32 @@ def parse_frontmatter(text):
         elif key and line.startswith((" ", "\t")):
             fields[key] = (fields[key] + " " + line.strip()).strip()
     return None
+
+
+def fix_tables(path):
+    """Realign every Markdown table (outside code fences) in place."""
+    lines = path.read_text(encoding="utf-8").split("\n")
+    out, i, in_fence = [], 0, False
+    while i < len(lines):
+        line = lines[i]
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+        if not in_fence and line.startswith("|"):
+            j = i
+            while j < len(lines) and lines[j].startswith("|"):
+                j += 1
+            rows = [[c.strip() for c in r.strip().strip("|").split("|")] for r in lines[i:j]]
+            columns = max(len(r) for r in rows)
+            rows = [r + [""] * (columns - len(r)) for r in rows]
+            widths = [max(len(r[k]) for r in rows) for k in range(columns)]
+            out += ["| " + " | ".join(c.ljust(widths[k]) for k, c in enumerate(r)) + " |" for r in rows]
+            i = j
+            continue
+        out.append(line)
+        i += 1
+    fixed = "\n".join(out)
+    if fixed != "\n".join(lines):
+        path.write_text(fixed, encoding="utf-8")
 
 
 def check_tables(path, label, errors):
@@ -71,7 +99,7 @@ def check_tables(path, label, errors):
     flush()
 
 
-def main(root):
+def main(root, fix=False):
     errors = []
     skills = sorted(
         d for d in root.iterdir() if d.is_dir() and not d.name.startswith(".")
@@ -123,6 +151,8 @@ def main(root):
     for md in sorted(root.rglob("*.md")):
         if ".git" in md.parts:
             continue
+        if fix:
+            fix_tables(md)
         check_tables(md, md.relative_to(root), errors)
 
     for error in errors:
@@ -132,4 +162,5 @@ def main(root):
 
 
 if __name__ == "__main__":
-    sys.exit(main(Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()))
+    args = [a for a in sys.argv[1:] if a != "--fix"]
+    sys.exit(main(Path(args[0] if args else ".").resolve(), fix="--fix" in sys.argv[1:]))
