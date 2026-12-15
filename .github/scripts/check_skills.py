@@ -8,6 +8,10 @@ Checks:
   - every templates/<path> mentioned in a SKILL.md exists, and every file under a
     skill's templates/ folder is mentioned in its SKILL.md (by name, by path, or
     by its templates/<folder>/)
+  - frontmatter names are lowercase-hyphenated and at most 64 characters, and
+    descriptions are at most 1024 characters (Agent Skills limits)
+  - every GitHub Action is pinned to the same version everywhere in the repo
+    (templates and workflows)
   - every skill is listed in the README skills table
   - Markdown tables (outside code fences) have aligned rows and use only
     :---, :---: or ---: separator cells
@@ -23,6 +27,10 @@ from pathlib import Path
 
 SEPARATOR_CELL = re.compile(r"^(:---|:---:|---:)$")
 SKILL_REF = re.compile(r"`([a-z0-9-]+)` skill")
+NAME_FORMAT = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+MAX_NAME = 64
+MAX_DESCRIPTION = 1024
+ACTION_USE = re.compile(r"uses:\s*([\w.-]+/[\w./-]+)@([\w.-]+)")
 TEMPLATE_REF = re.compile(r"templates/([A-Za-z0-9._/-]+)")
 
 
@@ -119,8 +127,14 @@ def main(root, fix=False):
         else:
             if front.get("name") != skill.name:
                 errors.append(f"{rel}: frontmatter name {front.get('name')!r} does not match folder {skill.name!r}")
-            if not front.get("description"):
+            name = front.get("name") or ""
+            if not NAME_FORMAT.match(name) or len(name) > MAX_NAME:
+                errors.append(f"{rel}: frontmatter name {name!r} must be lowercase-hyphenated, at most {MAX_NAME} characters")
+            description = front.get("description") or ""
+            if not description:
                 errors.append(f"{rel}: frontmatter description is empty")
+            elif len(description) > MAX_DESCRIPTION:
+                errors.append(f"{rel}: frontmatter description is {len(description)} characters (max {MAX_DESCRIPTION})")
 
         for ref in sorted(set(SKILL_REF.findall(text))):
             if ref not in names:
@@ -141,6 +155,18 @@ def main(root, fix=False):
                 )
                 if not mentioned:
                     errors.append(f"{template.relative_to(root)}: not mentioned in {skill.name}/SKILL.md")
+
+    action_versions = {}
+    for workflow in sorted(list(root.rglob("*.yaml")) + list(root.rglob("*.yml"))):
+        if ".git" in workflow.parts:
+            continue
+        for lineno, line in enumerate(workflow.read_text(encoding="utf-8").split("\n"), start=1):
+            for action, version in ACTION_USE.findall(line):
+                action_versions.setdefault(action, {}).setdefault(version, []).append(f"{workflow.relative_to(root)}:{lineno}")
+    for action, versions in sorted(action_versions.items()):
+        if len(versions) > 1:
+            where = "; ".join(f"@{v} in {', '.join(locs)}" for v, locs in sorted(versions.items()))
+            errors.append(f"GitHub Action {action} is pinned to different versions: {where}")
 
     readme = root / "README.md"
     readme_text = readme.read_text(encoding="utf-8") if readme.is_file() else ""

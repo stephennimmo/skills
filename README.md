@@ -95,4 +95,4 @@ openshift        (standalone; uses the Red Hat documentation MCP server)
    python3 .github/scripts/check_skills.py
    ```
 
-   It verifies that each frontmatter `name` matches its folder, descriptions are not empty, every `` `name` skill `` reference and `templates/` file exists, every skill is in the table above, and Markdown tables are aligned. Add `--fix` to realign Markdown tables in place first. The `check` GitHub Actions workflow runs it on every push to `main`.
+   It verifies that each frontmatter `name` matches its folder and is lowercase-hyphenated (64 characters max), descriptions are not empty and stay within 1024 characters, every GitHub Action uses one version across workflows and templates, every `` `name` skill `` reference and `templates/` file exists, every skill is in the table above, and Markdown tables are aligned. Add `--fix` to realign Markdown tables in place first. The `check` GitHub Actions workflow runs it on every push to `main`.

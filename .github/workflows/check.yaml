@@ -13,6 +13,6 @@ jobs:
   skills:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Validate skills
         run: python3 .github/scripts/check_skills.py
