@@ -17,7 +17,12 @@ from pathlib import Path
 
 import yaml
 from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.dml import MSO_LINE
+from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
+from pptx.util import Emu, Pt
 
 DEFAULT_TEMPLATE = Path(__file__).resolve().parent.parent / "assets" / "red-hat-standard-template.pptx"
 
@@ -38,6 +43,7 @@ SOURCE_SLIDES = {
     "stats": 55,  # 3 stats
     "quotes": 49,
     "table": 58,
+    "diagram": 58,  # title-only base; the table is removed
 }
 
 R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -405,6 +411,183 @@ def build_table(slide, r, spec):
             set_cell(cell, value)
 
 
+# --------------------------------------------------------------------------
+# Diagram (native, editable shapes)
+# --------------------------------------------------------------------------
+
+# Content area below the subtitle and above the source footer (EMU).
+DIAGRAM_AREA = (885125, 2050000, 10422000, 4050000)
+
+# Brand colours (red-hat-branding skill).
+C = {
+    "red50": "ee0000", "red05": "fef0f0", "white": "ffffff",
+    "gray10": "f2f2f2", "gray20": "e0e0e0", "gray30": "c7c7c7", "gray45": "8c8c8c",
+    "gray60": "4d4d4d", "gray70": "383838", "gray95": "151515",
+}
+
+# Node styles: fill, line colour, line width (pt), dashed, legend label.
+NODE_STYLES = {
+    "live": ("white", "red50", 1.5, False, "Live today"),
+    "planned": ("gray10", "gray45", 1.0, True, "Planned"),
+    "external": ("white", "gray60", 1.0, False, "External"),
+    "actor": ("gray20", None, 0, False, None),
+}
+FONT = "Red Hat Text"
+
+
+def _rgb(key):
+    return RGBColor.from_string(C[key])
+
+
+def _grid_rect(spec, at):
+    cols, rows = spec.get("grid", [12, 6])
+    x0, y0, w, h = DIAGRAM_AREA
+    cw, rh = w / cols, h / rows
+    gx, gy, gw, gh = at
+    return Emu(int(x0 + gx * cw)), Emu(int(y0 + gy * rh)), Emu(int(gw * cw)), Emu(int(gh * rh))
+
+
+def _plain(shape):
+    """Drop the theme style reference, so no theme shadow or effects apply."""
+    style = shape._element.find(qn("p:style"))
+    if style is not None:
+        shape._element.remove(style)
+    return shape
+
+
+def _style_line(line, color, width, dashed):
+    if color is None:
+        line.fill.background()
+        return
+    line.color.rgb = _rgb(color)
+    line.width = Pt(width)
+    if dashed:
+        line.dash_style = MSO_LINE.DASH
+
+
+def _text(shape, lines, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE):
+    """``lines``: list of (text, size_pt, bold, colour key)."""
+    tf = shape.text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = anchor
+    for side in ("margin_left", "margin_right"):
+        setattr(tf, side, Emu(54000))
+    tf.margin_top = tf.margin_bottom = Emu(18000)
+    for i, (text, size, bold, color) in enumerate(lines):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = align
+        run = p.add_run()
+        run.text = str(text)
+        f = run.font
+        f.name, f.size, f.bold = FONT, Pt(size), bold
+        f.color.rgb = _rgb(color)
+
+
+def _add_box(slide, spec, item, style_key):
+    fill, line, width, dashed, _ = NODE_STYLES[style_key]
+    shape = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, *_grid_rect(spec, item["at"]))
+    shape.adjustments[0] = 0.08
+    _plain(shape)
+    shape.fill.solid()
+    shape.fill.fore_color.rgb = _rgb(fill)
+    _style_line(shape.line, line, width, dashed)
+    lines = [(item["label"], 11, True, "gray95")]
+    if item.get("text"):
+        lines.append((item["text"], 9, False, "gray60"))
+    _text(shape, lines)
+    return shape
+
+
+def _add_group(slide, spec, item):
+    shape = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, *_grid_rect(spec, item["at"]))
+    _plain(shape)
+    shape.fill.background()
+    dashed = item.get("style") == "planned"
+    _style_line(shape.line, "gray45" if dashed else "gray30", 1.0, dashed)
+    _text(shape, [(item["label"], 9, True, "gray70")], align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP)
+    return shape
+
+
+def _sides(a, b):
+    """Connection sites (rectangle: 0 top, 1 left, 2 bottom, 3 right)."""
+    if b.left >= a.left + a.width:
+        return 3, 1
+    if b.left + b.width <= a.left:
+        return 1, 3
+    if b.top >= a.top + a.height:
+        return 2, 0
+    return 0, 2
+
+
+def _add_link(slide, a, b, link):
+    sa, sb = _sides(a, b)
+    horizontal = sa in (1, 3)
+    ca = a.top + a.height // 2 if horizontal else a.left + a.width // 2
+    cb = b.top + b.height // 2 if horizontal else b.left + b.width // 2
+    kind = MSO_CONNECTOR.STRAIGHT if abs(ca - cb) < 20000 else MSO_CONNECTOR.ELBOW
+    conn = slide.shapes.add_connector(kind, 0, 0, 0, 0)
+    conn.begin_connect(a, sa)
+    conn.end_connect(b, sb)
+    conn.line.color.rgb = _rgb("gray60")
+    conn.line.width = Pt(1.25)
+    ln = conn.line._get_or_add_ln()
+    if link.get("both"):
+        ln.append(ln.makeelement(qn("a:headEnd"), {"type": "triangle"}))
+    ln.append(ln.makeelement(qn("a:tailEnd"), {"type": "triangle"}))
+    if link.get("label"):
+        mx = (conn.begin_x + conn.end_x) // 2
+        my = (conn.begin_y + conn.end_y) // 2
+        w, h = Emu(2400000), Emu(230000)
+        left = mx + 60000 if not horizontal else mx - w // 2
+        top = my - h // 2 if not horizontal else my - h - 20000
+        box = slide.shapes.add_textbox(left, top, w, h)
+        _text(box, [(link["label"], 9, False, "gray60")],
+              align=PP_ALIGN.LEFT if not horizontal else PP_ALIGN.CENTER)
+
+
+def _add_legend(slide, spec, used):
+    entries = [k for k in NODE_STYLES if k in used and NODE_STYLES[k][4]]
+    x, y, w, h = _grid_rect(spec, spec["legend"]["at"])
+    row = min(h // max(1, len(entries)), Emu(330000))
+    sw, sh = Emu(380000), Emu(200000)
+    for i, key in enumerate(entries):
+        fill, line, width, dashed, label = NODE_STYLES[key]
+        top = y + i * row + (row - sh) // 2
+        sw_shape = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, x, top, sw, sh)
+        _plain(sw_shape)
+        sw_shape.fill.solid()
+        sw_shape.fill.fore_color.rgb = _rgb(fill)
+        _style_line(sw_shape.line, line, width, dashed)
+        tb = slide.shapes.add_textbox(x + sw + Emu(80000), y + i * row, w - sw - Emu(80000), row)
+        _text(tb, [(label, 9, False, "gray70")], align=PP_ALIGN.LEFT)
+
+
+def build_diagram(slide, r, spec):
+    fill_common(r, spec)
+    for s in list(slide.shapes):
+        if s.has_table:
+            delete(s)
+    shapes = {}
+    for g in spec.get("groups", []):
+        shp = _add_group(slide, spec, g)
+        if g.get("id"):
+            shapes[g["id"]] = shp
+    used = set()
+    for n in need(spec, "nodes", "diagram"):
+        style = n.get("style", "live")
+        if style not in NODE_STYLES:
+            sys.exit(f"error: diagram node style '{style}' must be one of {', '.join(NODE_STYLES)}")
+        used.add(style)
+        shapes[n["id"]] = _add_box(slide, spec, n, style)
+    for link in spec.get("links", []):
+        try:
+            _add_link(slide, shapes[link["from"]], shapes[link["to"]], link)
+        except KeyError as e:
+            sys.exit(f"error: diagram link refers to unknown id {e}")
+    if spec.get("legend"):
+        _add_legend(slide, spec, used)
+
+
 BUILDERS = {
     "title": build_title,
     "title_dark": build_title,
@@ -420,6 +603,7 @@ BUILDERS = {
     "stats": build_stats,
     "quotes": build_quotes,
     "table": build_table,
+    "diagram": build_diagram,
 }
 
 

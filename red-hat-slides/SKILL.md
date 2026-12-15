@@ -61,6 +61,7 @@ Most content slides also accept `title`, `subtitle`, `section` (small red marker
 | `stats`                   | `stats`: up to 3 with `value`, `heading`, `text`; adding `text` uses the 2-stat layout  |
 | `quotes`                  | `quotes`: up to 2 with `text`, `name`, `role`                                           |
 | `table`                   | `header` (optional), `rows`; up to 6 columns                                            |
+| `diagram`                 | `grid`, `nodes`, `groups`, `links`, `legend`; native, editable boxes and arrows         |
 
 ## Content limits
 
@@ -77,4 +78,5 @@ These come from the template's guidance. Keep to them, because longer text overf
 ## Limitations
 
 - The `three_column` slide keeps the template's sample icons (gear, shield, clipboard). Tell the user to swap them in PowerPoint (right-click, Change Picture) or set `icons: false`.
+- `diagram` places boxes on a grid (`grid: [cols, rows]`, default 12x6) over the area below the subtitle. Each node has `id`, `label`, optional `text`, `at: [x, y, w, h]` in grid units (fractions allowed) and `style`: `live` (red border), `planned` (gray dashed), `external` (gray border) or `actor` (gray fill). `groups` are labeled frames (`style: planned` makes them dashed) and can be link ends. `links` take `from`, `to`, optional `label` and `both: true` for two-way arrows. Arrows run between facing sides, straight when centers line up and elbowed otherwise, so align boxes for clean lines. `legend.at` places a key for the styles in use. Keep it to about 16 nodes.
 - Charts, timelines, images and photo layouts are not supported. To add one, add its template slide index to `SOURCE_SLIDES` in `scripts/build_deck.py` with a builder function. The builder fills placeholders by their sample text role: `marker`, `subheading`, `source`, `card`, `number` and so on.

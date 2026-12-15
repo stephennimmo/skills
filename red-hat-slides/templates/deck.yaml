@@ -112,5 +112,21 @@ slides:
       - [Developers, Golden paths, Self-service portal, Inner-source catalog]
       - [Operations, Observability stack, SLO dashboards, Cost reporting]
 
+  - type: diagram          # native shapes; at: [x, y, w, h] on the grid
+    title: Architecture at a glance
+    grid: [12, 6]
+    groups:
+      - {id: cluster, label: OpenShift cluster, style: planned, at: [2, 0, 6, 3.5]}
+    nodes:
+      - {id: users, label: Users, style: actor, at: [0, 1, 1.6, 1]}
+      - {id: app, label: Web app, text: Angular, style: live, at: [2.3, 1, 2.2, 1]}
+      - {id: api, label: API, text: Quarkus, style: planned, at: [5.5, 1, 2.2, 1]}
+      - {id: idp, label: Identity provider, style: external, at: [9, 1, 2.6, 1]}
+    links:
+      - {from: users, to: app}
+      - {from: app, to: api}
+      - {from: api, to: idp, label: OIDC}
+    legend: {at: [9, 4, 2.6, 1.5]}
+
   - type: closing          # or closing_dark; omit "text" to keep the Red Hat boilerplate
     title: Thank you

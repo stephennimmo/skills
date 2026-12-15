@@ -27,22 +27,22 @@ ls -l ~/.claude/skills ~/.cursor/skills
 
 ## Skills
 
-| Skill              | Covers                                                                                                                                                   |
-| :---               | :---                                                                                                                                                     |
-| `angular`          | Angular conventions: zoneless signals, ng-bootstrap, `inject()`, generator suffixes, OIDC via angular-auth-oidc-client, Vitest                           |
-| `ansible`          | Ansible conventions: FQCN modules, `pb-` playbook prefix, roles, inventories, Vault secrets, `ansible-lint`, Podman modules, `ansible.cfg` template      |
-| `containers`       | Container conventions: Podman, `Containerfile`/`.containerignore` naming, Red Hat Hardened Images, UID 65532, exec-form `ENTRYPOINT`                     |
-| `git`              | Repo hygiene: commit to `main` by default, secret scan, README upkeep, `.gitignore` first, `.yaml` naming, Conventional Commits                          |
-| `java`             | Java conventions: Java 25 LTS, `./mvnw`, records, `Optional`, constructor injection, validation, JBoss Logging, exceptions, `.editorconfig`, test naming |
-| `markdown`         | Markdown conventions: summary-then-commands structure, aligned tables with alignment colons                                                              |
-| `mkdocs`           | Zensical docs sites from `mkdocs.yaml`: `.venv`, assets layout, GitHub Pages deploy template, migrating from Material for MkDocs                         |
-| `openshift`        | OpenShift Solution Architect answers: OpenShift 5 by default, grounded in the Red Hat documentation MCP server, then the web                             |
-| `openshift-deploy` | OpenShift deployment: Kustomize base and dev/test/prod overlays, Route, health probes, config and secrets, Argo CD Applications, image promotion         |
-| `quarkus`          | Quarkus projects: creation, extensions, health, `/api` REST root, profiles, dev services, Panache, Flyway/PostgreSQL, test data, Containerfile templates |
-| `quarkus-quinoa`   | Quarkus + Angular via Quinoa: UI in `src/main/webui`, `/api` REST root for SPA routing, dev Keycloak realm, UI routing tests                             |
-| `quarkus-rest`     | Quarkus REST APIs: Resource/Service/Repository layering, records, paging, `ErrorResponse` mappers, OpenAPI, `@RolesAllowed`, tested templates            |
-| `red-hat-branding` | Red Hat brand standards: core palette, color families, information colors, typography, links; docs and Angular overlays only when requested              |
-| `red-hat-slides`   | PowerPoint decks from the Red Hat standard template: YAML deck spec, bundled build script, slide types, content limits, visual check                     |
+| Skill              | Covers                                                                                                                                                               |
+| :---               | :---                                                                                                                                                                 |
+| `angular`          | Angular conventions: zoneless signals, ng-bootstrap, `inject()`, generator suffixes, OIDC via angular-auth-oidc-client, Vitest                                       |
+| `ansible`          | Ansible conventions: FQCN modules, `pb-` playbook prefix, roles, inventories, Vault secrets, `ansible-lint`, Podman modules, `ansible.cfg` template                  |
+| `containers`       | Container conventions: Podman, `Containerfile`/`.containerignore` naming, Red Hat Hardened Images, UID 65532, exec-form `ENTRYPOINT`                                 |
+| `git`              | Repo hygiene: commit to `main` by default, secret scan, README upkeep, `.gitignore` first, `.yaml` naming, Conventional Commits                                      |
+| `java`             | Java conventions: Java 25 LTS, `./mvnw`, records, `Optional`, constructor injection, validation, JBoss Logging, exceptions, `.editorconfig`, test naming             |
+| `markdown`         | Markdown conventions: summary-then-commands structure, aligned tables with alignment colons                                                                          |
+| `mkdocs`           | Zensical docs sites from `mkdocs.yaml`: `.venv`, assets layout, GitHub Pages deploy template, migrating from Material for MkDocs                                     |
+| `openshift`        | OpenShift Solution Architect answers: OpenShift 5 by default, grounded in the Red Hat documentation MCP server, then the web                                         |
+| `openshift-deploy` | OpenShift deployment: Kustomize base and dev/test/prod overlays, Route, health probes, config and secrets, Argo CD Applications, image promotion                     |
+| `quarkus`          | Quarkus projects: creation, extensions, health, `/api` REST root, profiles, dev services, Panache, Flyway/PostgreSQL, test data, Containerfile templates             |
+| `quarkus-quinoa`   | Quarkus + Angular via Quinoa: UI in `src/main/webui`, `/api` REST root for SPA routing, dev Keycloak realm, UI routing tests                                         |
+| `quarkus-rest`     | Quarkus REST APIs: Resource/Service/Repository layering, records, paging, `ErrorResponse` mappers, OpenAPI, `@RolesAllowed`, tested templates                        |
+| `red-hat-branding` | Red Hat brand standards: core palette, color families, information colors, typography, links; docs and Angular overlays only when requested                          |
+| `red-hat-slides`   | PowerPoint decks from the Red Hat standard template: YAML deck spec, bundled build script, slide types, editable architecture diagrams, content limits, visual check |
 
 ## Details
 
