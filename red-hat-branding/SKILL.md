@@ -60,15 +60,33 @@ For UI/product design, also see [PatternFly](https://www.patternfly.org/) and [u
 
 ### Information (status/UI only — not decorative)
 
-| Token               | Hex             | Use                    |
-| :---                | :---            | :---                   |
-| success-green-50    | `#63993d`       | Success / increase     |
-| danger-orange-50    | `#f0561d`       | Negative / destructive |
-| interaction-blue-50 | `#0066cc`       | Links / interaction    |
-| teal                | (teal family)   | Neutral / no severity  |
-| purple              | (purple family) | Info / tip             |
+| Meaning                                         | Family           | Key token           | Hex       |
+| :---                                            | :---             | :---                | :---      |
+| Success / increase                              | success-green    | success-green-50    | `#63993d` |
+| Danger / error / decrease / failure             | danger-orange    | danger-orange-50    | `#f0561d` |
+| Caution (non-destructive action or error)       | orange           | orange-40           | `#f5921b` |
+| Warning (act now to avoid a destructive action) | yellow           | yellow-30           | `#ffcc17` |
+| Neutral / no severity                           | teal             | teal-50             | `#37a3a3` |
+| Info / note / tip                               | purple           | purple-50           | `#5e40be` |
+| Link / interaction                              | interaction-blue | interaction-blue-50 | `#0066cc` |
+| Null (unavailable or unimportant)               | gray             | gray-50             | `#707070` |
 
 Do **not** use red for negative/error meaning — red is the brand color. Use danger-orange for destructive states.
+
+### Families (10 = lightest, 80 = darkest)
+
+| Family           | 10        | 20        | 30        | 40        | 50        | 60        | 70        | 80        |
+| :---             | :---      | :---      | :---      | :---      | :---      | :---      | :---      | :---      |
+| orange           | `#ffe8cc` | `#fccb8f` | `#f8ae54` | `#f5921b` | `#ca6c0f` | `#9e4a06` | `#732e00` | `#4d1f00` |
+| yellow           | `#fff4cc` | `#ffe072` | `#ffcc17` | `#dca614` | `#b98412` | `#96640f` | `#73480b` | `#54330b` |
+| teal             | `#daf2f2` | `#b9e5e5` | `#9ad8d8` | `#63bdbd` | `#37a3a3` | `#147878` | `#004d4d` | `#003333` |
+| purple           | `#ece6ff` | `#d0c5f4` | `#b6a6e9` | `#876fd4` | `#5e40be` | `#3d2785` | `#21134d` | `#1b0d33` |
+| interaction-blue | `#e0f0ff` | `#b9dafc` | `#92c5f9` | `#4394e5` | `#0066cc` | `#004d99` | `#003366` | `#032142` |
+| success-green    | `#e9f7df` | `#d1f1bb` | `#afdc8f` | `#87bb62` | `#63993d` | `#3d7317` | `#204d00` | `#183301` |
+| danger-orange    | `#ffe3d9` | `#fbbea8` | `#f89b78` | `#f4784a` | `#f0561d` | `#b1380b` | `#731f00` | `#4c1405` |
+
+- Use the tints (10–30) for backgrounds and fills, and 60 or darker when white text sits on the color (white passes on teal-60 and purple-60, and fails on teal-40 and purple-30).
+- On dark backgrounds, use the lighter shades (20–30) for text and icons.
 
 ### Color principles
 
@@ -98,15 +116,16 @@ Fonts are open source (SIL). Prefer them over system defaults.
 - Flush left by default; center only when aligning with other centered elements. Never justify body text.
 - Body copy: black or white. Red is fine for large headlines/pull quotes, not long paragraphs.
 - Emphasize with bold **or** color — one treatment at a time. No italics, underline, or all caps for emphasis.
-- Hyperlinks: interaction blue (`#0066cc` on light / blue-30 on dark) with underline.
+- Hyperlinks: interaction blue with underline: interaction-blue-50 (`#0066cc`) on light backgrounds, interaction-blue-20 (`#b9dafc`) on dark.
+- Interface text on light backgrounds: gray-95, gray-80, interaction-blue-50 or red-50. On dark: white, gray-30, interaction-blue-20 or red-50.
 - Line height: 1.2–1.5× for most text; ~1.1× for very large display type. Never outside 1.1–1.5×.
 - Line length: about 20–100 characters. Prefer white space over cramming.
 - Do not change tracking; use the fonts' built-in spacing.
 - Prefer “and”; use `&` only when space is tight. Never `+` for “and”.
 
-## Docs sites (Material for MkDocs)
+## Docs sites (Zensical / Material for MkDocs)
 
-Only when the user asks to Red Hat–brand an MkDocs site: follow the `mkdocs` skill for layout/config, then overlay brand fonts + CSS:
+Only when the user asks to Red Hat–brand a docs site: follow the `mkdocs` skill for layout/config, then overlay brand fonts + CSS:
 
 **`mkdocs.yaml` theme fonts:**
 

@@ -32,14 +32,14 @@ ls -l ~/.claude/skills ~/.cursor/skills
 | `ansible`          | Ansible conventions: FQCN modules, `pb-` playbook prefix, roles, inventories, Vault secrets, `ansible-lint`, Podman modules, `ansible.cfg` template      |
 | `containers`       | Container conventions: Podman, `Containerfile`/`.containerignore` naming, Red Hat Hardened Images, UID 65532, exec-form `ENTRYPOINT`                     |
 | `git`              | Repo hygiene: commit to `main` by default, secret scan, README upkeep, `.gitignore` first, `.yaml` naming, Conventional Commits                          |
-| `java`             | Java conventions: latest LTS, Maven, records as DTOs, `Optional` returns, constructor injection, Hibernate Validator                                     |
+| `java`             | Java conventions: Java 25 LTS, `./mvnw`, records, `Optional`, constructor injection, validation, JBoss Logging, exceptions, `.editorconfig`, test naming |
 | `markdown`         | Markdown conventions: summary-then-commands structure, aligned tables with alignment colons                                                              |
-| `mkdocs`           | Material for MkDocs sites: `.venv`, assets layout, `mkdocs.yaml` and GitHub Pages deploy templates (branding optional via `red-hat-branding`)            |
+| `mkdocs`           | Zensical docs sites from `mkdocs.yaml`: `.venv`, assets layout, GitHub Pages deploy template, migrating from Material for MkDocs                         |
 | `openshift`        | OpenShift Solution Architect answers: OpenShift 5 by default, grounded in the Red Hat documentation MCP server, then the web                             |
 | `quarkus`          | Quarkus projects: creation, extensions, health, `/api` REST root, profiles, dev services, Panache, Flyway/PostgreSQL, test data, Containerfile templates |
 | `quarkus-quinoa`   | Quarkus + Angular via Quinoa: UI in `src/main/webui`, `/api` REST root for SPA routing, dev Keycloak realm, UI routing tests                             |
 | `quarkus-rest`     | Quarkus REST APIs: Resource/Service/Repository layering, records, paging, `ErrorResponse` mappers, OpenAPI, `@RolesAllowed`, tested templates            |
-| `red-hat-branding` | Red Hat brand standards: core palette, typography, usage rules; MkDocs and Angular overlays only when requested                                          |
+| `red-hat-branding` | Red Hat brand standards: core palette, color families, information colors, typography, links; docs and Angular overlays only when requested              |
 
 ## Details
 
@@ -76,7 +76,7 @@ openshift        (standalone; uses the Red Hat documentation MCP server)
 - `angular` stands on its own for any Angular code. Apps are not Red Hat branded by default.
 - `quarkus-quinoa` combines `quarkus`, `quarkus-rest` and `angular` for a Quarkus project that serves an Angular UI.
 - `markdown` applies to all Markdown writing.
-- `mkdocs` builds on `markdown` and owns Material for MkDocs sites, the `mkdocs.yaml` and deploy workflow templates, and assets. Sites are not Red Hat branded by default.
+- `mkdocs` builds on `markdown` and owns Zensical docs sites (the successor to Material for MkDocs), the `mkdocs.yaml` and deploy workflow templates, and assets. Sites are not Red Hat branded by default.
 - `red-hat-branding` owns Red Hat colors, typography and brand CSS. Apply it only when the user asks (including overlaying an MkDocs site or Angular app).
 - `containers` owns Podman, `Containerfile` and `.containerignore` naming, and Red Hat Hardened Image rules. `quarkus` and `ansible` build on it.
 - `ansible` owns Ansible project scaffolding, playbook/role conventions, FQCN usage, Vault secrets, linting, and Podman container modules. It follows `markdown` for documentation and `containers` for images.
