@@ -91,3 +91,10 @@ openshift-docs   (standalone; corpus lives in openshift-ssa/openshift-docs)
 3. Rerun the symlink loop from Getting Started, and add the skill to the Skills table above.
 4. Put long, copy-as-is files (Containerfiles, config files, CI workflows) in the skill's `templates/` folder and point to them from `SKILL.md`, instead of inlining them.
 5. Keep each rule in exactly one skill. When skills build on each other, reference the other skill by name (for example, `quarkus-rest` says to follow `java` and `quarkus`) instead of copying its rules.
+6. Run the checks before committing:
+
+   ```shell
+   python3 .github/scripts/check_skills.py
+   ```
+
+   It verifies that each frontmatter `name` matches its folder, descriptions are not empty, every `` `name` skill `` reference and `templates/` file exists, every skill is in the table above, and Markdown tables are aligned. The `check` GitHub Actions workflow runs it on every push to `main`.

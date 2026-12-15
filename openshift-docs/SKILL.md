@@ -27,22 +27,22 @@ Canonical versions, folder map, and doc counts: read `README.md` in that root fi
 
 Search **`.md` files only**. Each official PDF has a markdown sidecar. Never read PDFs. Never load an entire multi-megabyte `.md` file; Grep for keywords, then Read the matching section.
 
-| Folder | Product / topic |
-| :---   | :---            |
-| `openshift/overview/`        | OCP architecture, release notes, support, tutorials |
-| `openshift/install/`         | Installation methods and platforms |
-| `openshift/configure/`       | Day-2 config, storage, nodes, etcd, HCP, updates |
-| `openshift/networking/`      | OVN, NMState, ingress, multi-network, hardware NICs |
-| `openshift/develop/`         | Images, builds, Operators, CI/CD |
-| `openshift/security/`        | Auth, SCC, compliance |
-| `openshift/virtualization/`  | OpenShift Virtualization, MTV, sizing guides |
-| `openshift/observability/`   | Monitoring, logging, tracing, COO |
-| `openshift/ai/`              | AI workloads and accelerators |
-| `openshift/api/`             | API reference |
-| `acm/`                       | Advanced Cluster Management |
-| `acs/`                       | Advanced Cluster Security |
-| `gitops/`                    | OpenShift GitOps / Argo CD |
-| `thirdparty/storage/`        | Dell CSM |
+| Folder                      | Product / topic                                     |
+| :---                        | :---                                                |
+| `openshift/overview/`       | OCP architecture, release notes, support, tutorials |
+| `openshift/install/`        | Installation methods and platforms                  |
+| `openshift/configure/`      | Day-2 config, storage, nodes, etcd, HCP, updates    |
+| `openshift/networking/`     | OVN, NMState, ingress, multi-network, hardware NICs |
+| `openshift/develop/`        | Images, builds, Operators, CI/CD                    |
+| `openshift/security/`       | Auth, SCC, compliance                               |
+| `openshift/virtualization/` | OpenShift Virtualization, MTV, sizing guides        |
+| `openshift/observability/`  | Monitoring, logging, tracing, COO                   |
+| `openshift/ai/`             | AI workloads and accelerators                       |
+| `openshift/api/`            | API reference                                       |
+| `acm/`                      | Advanced Cluster Management                         |
+| `acs/`                      | Advanced Cluster Security                           |
+| `gitops/`                   | OpenShift GitOps / Argo CD                          |
+| `thirdparty/storage/`       | Dell CSM                                            |
 
 ## How to answer
 

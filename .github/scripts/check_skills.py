@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Validate the skills repository.
+
+Checks:
+  - every skill folder has a SKILL.md whose frontmatter `name` matches the
+    folder and whose `description` is not empty
+  - every "`<name>` skill" reference points to a skill that exists
+  - every templates/<file> mentioned in a SKILL.md exists, and every file in a
+    skill's templates/ folder is mentioned in its SKILL.md
+  - every skill is listed in the README skills table
+  - Markdown tables (outside code fences) have aligned rows and use only
+    :---, :---: or ---: separator cells
+
+Usage: python3 .github/scripts/check_skills.py [repo_root]
+"""
+
+import re
+import sys
+from pathlib import Path
+
+SEPARATOR_CELL = re.compile(r"^(:---|:---:|---:)$")
+SKILL_REF = re.compile(r"`([a-z0-9-]+)` skill")
+TEMPLATE_REF = re.compile(r"templates/([A-Za-z0-9._-]+)")
+
+
+def parse_frontmatter(text):
+    """Return a dict of top-level frontmatter keys (supports `key: value` and folded `key: >-`)."""
+    lines = text.split("\n")
+    if not lines or lines[0].strip() != "---":
+        return None
+    fields, key = {}, None
+    for line in lines[1:]:
+        if line.strip() == "---":
+            return fields
+        match = re.match(r"^([A-Za-z_-]+):\s*(.*)$", line)
+        if match:
+            key, value = match.group(1), match.group(2).strip()
+            fields[key] = "" if value in (">", ">-", "|", "|-") else value
+        elif key and line.startswith((" ", "\t")):
+            fields[key] = (fields[key] + " " + line.strip()).strip()
+    return None
+
+
+def check_tables(path, label, errors):
+    in_fence, table = False, []
+
+    def flush():
+        if not table:
+            return
+        widths = {len(line) for _, line in table}
+        if len(widths) > 1:
+            first = table[0][0]
+            errors.append(f"{label}:{first}: table rows are not aligned (row widths {sorted(widths)})")
+        if len(table) > 1:
+            lineno, sep = table[1]
+            cells = [c.strip() for c in sep.strip().strip("|").split("|")]
+            if not all(SEPARATOR_CELL.match(c) for c in cells):
+                errors.append(f"{label}:{lineno}: separator cells must be :---, :---: or ---:")
+        table.clear()
+
+    for lineno, line in enumerate(path.read_text(encoding="utf-8").split("\n"), start=1):
+        if line.lstrip().startswith("```"):
+            flush()
+            in_fence = not in_fence
+            continue
+        if not in_fence and line.startswith("|"):
+            table.append((lineno, line.rstrip()))
+        else:
+            flush()
+    flush()
+
+
+def main(root):
+    errors = []
+    skills = sorted(
+        d for d in root.iterdir() if d.is_dir() and not d.name.startswith(".")
+    )
+    names = {d.name for d in skills}
+
+    for skill in skills:
+        skill_md = skill / "SKILL.md"
+        rel = skill_md.relative_to(root)
+        if not skill_md.is_file():
+            errors.append(f"{skill.name}/: missing SKILL.md")
+            continue
+        text = skill_md.read_text(encoding="utf-8")
+        front = parse_frontmatter(text)
+        if front is None:
+            errors.append(f"{rel}: missing or unterminated frontmatter")
+        else:
+            if front.get("name") != skill.name:
+                errors.append(f"{rel}: frontmatter name {front.get('name')!r} does not match folder {skill.name!r}")
+            if not front.get("description"):
+                errors.append(f"{rel}: frontmatter description is empty")
+
+        for ref in sorted(set(SKILL_REF.findall(text))):
+            if ref not in names:
+                errors.append(f"{rel}: references unknown skill `{ref}`")
+
+        templates = skill / "templates"
+        for ref in sorted(set(TEMPLATE_REF.findall(text))):
+            if not (templates / ref).is_file():
+                errors.append(f"{rel}: references missing template templates/{ref}")
+        if templates.is_dir():
+            for template in sorted(p for p in templates.iterdir() if p.is_file()):
+                if f"`{template.name}`" not in text and f"templates/{template.name}" not in text:
+                    errors.append(f"{template.relative_to(root)}: not mentioned in {skill.name}/SKILL.md")
+
+    readme = root / "README.md"
+    readme_text = readme.read_text(encoding="utf-8") if readme.is_file() else ""
+    for name in sorted(names):
+        if f"| `{name}` " not in readme_text:
+            errors.append(f"README.md: skill `{name}` is missing from the skills table")
+
+    for md in sorted(root.rglob("*.md")):
+        if ".git" in md.parts:
+            continue
+        check_tables(md, md.relative_to(root), errors)
+
+    for error in errors:
+        print(f"ERROR {error}")
+    print(f"{len(skills)} skills checked, {len(errors)} error(s)")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()))

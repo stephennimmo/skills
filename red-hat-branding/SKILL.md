@@ -51,8 +51,8 @@ For UI/product design, also see [PatternFly](https://www.patternfly.org/) and [u
 
 ### Secondary (with core only; 1–2 per composition)
 
-| Family | Key hex     |
-| :---   | :---        |
+| Family | Key hex               |
+| :---   | :---                  |
 | orange | `#f5921b` (orange-40) |
 | yellow | `#ffcc17` (yellow-30) |
 | teal   | `#37a3a3` (teal-50)   |
@@ -60,13 +60,13 @@ For UI/product design, also see [PatternFly](https://www.patternfly.org/) and [u
 
 ### Information (status/UI only — not decorative)
 
-| Token             | Hex       | Use                          |
-| :---              | :---      | :---                         |
-| success-green-50  | `#63993d` | Success / increase           |
-| danger-orange-50  | `#f0561d` | Negative / destructive       |
-| interaction-blue-50 | `#0066cc` | Links / interaction        |
-| teal              | (teal family) | Neutral / no severity    |
-| purple            | (purple family) | Info / tip               |
+| Token               | Hex             | Use                    |
+| :---                | :---            | :---                   |
+| success-green-50    | `#63993d`       | Success / increase     |
+| danger-orange-50    | `#f0561d`       | Negative / destructive |
+| interaction-blue-50 | `#0066cc`       | Links / interaction    |
+| teal                | (teal family)   | Neutral / no severity  |
+| purple              | (purple family) | Info / tip             |
 
 Do **not** use red for negative/error meaning — red is the brand color. Use danger-orange for destructive states.
 
@@ -83,12 +83,12 @@ Do **not** use red for negative/error meaning — red is the brand color. Use da
 
 ### Fonts
 
-| Font              | When to use                                      |
-| :---              | :---                                             |
-| Red Hat Display   | Default; large or bold headlines                 |
-| Red Hat Text      | Body copy, paragraphs, small UI text             |
-| Red Hat Mono      | Code only (or technical stylized headlines)      |
-| Noto Sans         | Non-Latin scripts                                |
+| Font            | When to use                                 |
+| :---            | :---                                        |
+| Red Hat Display | Default; large or bold headlines            |
+| Red Hat Text    | Body copy, paragraphs, small UI text        |
+| Red Hat Mono    | Code only (or technical stylized headlines) |
+| Noto Sans       | Non-Latin scripts                           |
 
 Fonts are open source (SIL). Prefer them over system defaults.
 
