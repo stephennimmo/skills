@@ -43,11 +43,12 @@ pip install -r requirements.txt
 mkdir -p playbooks roles collections
 for env in dev test prod; do
   mkdir -p inventories/${env}/{group_vars/all,host_vars}
-  echo '---' > inventories/${env}/hosts.yaml
+  printf -- '---\nall:\n  children: {}\n' > inventories/${env}/hosts.yaml
   echo '---' > inventories/${env}/group_vars/all/vars.yaml
 done
-echo '---' > playbooks/pb-site.yaml
+printf -- '---\n- name: Configure all hosts\n  hosts: all\n  roles: []\n' > playbooks/pb-site.yaml
 printf -- '---\ncollections: []\n' > collections/requirements.yaml
+printf -- '---\nprofile: production\n' > .ansible-lint
 touch README.md
 # Copy templates/ansible.cfg from this skill's folder to the project root here.
 
@@ -134,88 +135,16 @@ collections:
 ansible-galaxy collection install -r collections/requirements.yaml
 ```
 
-## Playbook Conventions
+## Playbooks and Roles
 
-- Every playbook starts with a `name` and clearly declares `hosts`, `become`, and any `vars_files` or `roles`.
-- Use descriptive `name` fields on every play and every task. Never leave a task unnamed.
-- Prefer roles and `ansible.builtin.include_role` / `ansible.builtin.import_role` for reusable logic. Keep playbooks thin orchestrators.
-- Use tags for selective execution. Apply tags to roles and task includes, not to individual tasks inside a role.
-- Group related tasks with `block` / `rescue` / `always` for error handling.
+`ansible-lint` with the `production` profile enforces general good practice (named tasks, FQCN, `changed_when` on `command`/`shell`, role variable prefixes). These are the project's own rules on top of that:
 
-```yaml
----
-- name: Configure web servers
-  hosts: webservers
-  become: true
-
-  roles:
-    - role: base
-      tags: [base]
-    - role: webserver
-      tags: [webserver]
-
-  tasks:
-    - name: Verify service is running
-      ansible.builtin.systemd:
-        name: httpd
-        state: started
-        enabled: true
-      tags: [verify]
-```
-
-## Role Conventions
-
-- Role names use snake_case: `install_packages`, `configure_firewall`.
-- Put default variable values in `defaults/main.yaml`. Put internal constants in `vars/main.yaml`.
-- Prefix all role variables with the role name to avoid collisions: `webserver_port`, `webserver_document_root`.
-- Handlers restart or reload services. Always use `ansible.builtin.service` or `ansible.builtin.systemd` in handlers. Use `notify` on the tasks that change configuration.
-- Templates use the `.j2` extension and live in the role's `templates/` folder.
-
-```yaml
-# roles/webserver/defaults/main.yaml
----
-webserver_port: 8080
-webserver_document_root: /var/www/html
-```
-
-```yaml
-# roles/webserver/handlers/main.yaml
----
-- name: Restart httpd
-  ansible.builtin.systemd:
-    name: httpd
-    state: restarted
-    enabled: true
-```
-
-## Task Conventions
-
-- Always use FQCN: `ansible.builtin.copy`, `ansible.builtin.template`, `ansible.builtin.dnf`, `ansible.posix.firewalld`.
-- Prefer `ansible.builtin.dnf` over `ansible.builtin.yum` (RHEL 8+ and Fedora).
-- Tasks must be idempotent. Avoid `ansible.builtin.command` and `ansible.builtin.shell` when a purpose-built module exists. When shell is unavoidable, add `creates`, `removes`, or `changed_when` / `failed_when` to maintain idempotency.
-- Use `ansible.builtin.template` over `ansible.builtin.copy` when the file needs variable substitution.
-- Use `ansible.builtin.assert` for pre-flight validation of required variables.
-- Use `loop` (not `with_items`) for iteration.
-
-```yaml
-- name: Install required packages
-  ansible.builtin.dnf:
-    name: "{{ item }}"
-    state: present
-  loop:
-    - httpd
-    - firewalld
-    - mod_ssl
-
-- name: Deploy configuration
-  ansible.builtin.template:
-    src: httpd.conf.j2
-    dest: /etc/httpd/conf/httpd.conf
-    owner: root
-    group: root
-    mode: "0644"
-  notify: Restart httpd
-```
+- Keep playbooks thin. A playbook maps host groups to roles; task logic lives in roles.
+- Put tags on the roles in the playbook (`- role: webserver` with `tags: [webserver]`), not on individual tasks inside a role.
+- Role names use snake_case (`configure_firewall`), and every role variable is prefixed with the role name (`webserver_port`).
+- Put overridable values in `defaults/main.yaml` and internal constants in `vars/main.yaml`.
+- Start each role's `tasks/main.yaml` with `ansible.builtin.assert` checks for the variables it requires.
+- Use `ansible.builtin.dnf`, never `yum` or `apt`.
 
 ## Variables and Secrets
 
@@ -231,25 +160,11 @@ db_password: "{{ vault_db_password }}"
 vault_db_password: supersecret
 ```
 
-- Never commit unencrypted secrets. Add vault password files to `.gitignore`.
+- Keep the vault password file out of git (`.vault_password` is in `.gitignore`).
 
 ## Inventory
 
-Use YAML format for inventory files. Group hosts by role and environment.
-
-```yaml
-# inventories/dev/hosts.yaml
----
-all:
-  children:
-    webservers:
-      hosts:
-        web01.dev.example.com:
-        web02.dev.example.com:
-    databases:
-      hosts:
-        db01.dev.example.com:
-```
+- One YAML inventory per environment (`inventories/${env}/hosts.yaml`), with hosts grouped by role (`webservers`, `databases`) under `all.children`.
 
 ## Containers
 
@@ -260,18 +175,7 @@ Follow the `containers` skill for Podman, file naming and image sources.
 
 ## Linting
 
-Run `ansible-lint` before committing. The project `requirements.txt` should include `ansible-lint`.
-
-```shell
-source .venv/bin/activate
-ansible-lint playbooks/
-```
-
-Address all warnings. In particular: every task must have a `name`, FQCN must be used, and `command`/`shell` tasks must have `changed_when` defined.
-
-## `.gitignore`
-
-The project-creation script writes `.gitignore`. Keep `.venv/`, `*.retry`, `collections/ansible_collections/`, `.vault_password`, `__pycache__/` and `*.pyc` in it.
+The init script writes `.ansible-lint` with `profile: production`. Run `ansible-lint` from the project root (no path argument, so it lints everything) and fix every finding before committing. Don't add `skip_list` entries or `# noqa` comments without telling the user why.
 
 ## Running Playbooks
 
