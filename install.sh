@@ -8,6 +8,7 @@
 # - Removes symlinks that point into this repository but whose target is gone
 #   (for example after a skill is renamed or deleted).
 # - Never touches anything else in the target directories.
+# - Enables the repository pre-commit hook in .githooks/.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -55,3 +56,10 @@ for target in "${TARGETS[@]}"; do
     fi
   done
 done
+
+# Enable this repository's pre-commit hook (skills check + gitleaks).
+echo "$REPO"
+if [[ "$(git -C "$REPO" config --get core.hooksPath || true)" != ".githooks" ]]; then
+  echo "  enable pre-commit hook (.githooks)"
+  run git -C "$REPO" config core.hooksPath .githooks
+fi

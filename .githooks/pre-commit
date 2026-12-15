@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Pre-commit checks for the skills repository. Enabled by ./install.sh
+# (git config core.hooksPath .githooks). Bypass once with: git commit --no-verify
+set -euo pipefail
+
+repo="$(git rev-parse --show-toplevel)"
+
+echo "pre-commit: checking skills"
+python3 -I "$repo/.github/scripts/check_skills.py" "$repo"
+
+if command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: scanning staged changes for secrets"
+  gitleaks git --pre-commit --staged --redact --no-banner "$repo"
+else
+  echo "pre-commit: gitleaks is not installed, skipping the secret scan (sudo dnf install gitleaks)" >&2
+fi
