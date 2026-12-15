@@ -9,11 +9,7 @@ Clone the repository and symlink each skill into the personal skills directories
 ```shell
 git clone git@github.com:stephennimmo/skills.git ~/projects/github/stephennimmo/skills
 cd ~/projects/github/stephennimmo/skills
-mkdir -p ~/.claude/skills ~/.cursor/skills
-for skill in */; do
-  ln -sfn "$PWD/${skill%/}" ~/.claude/skills/"${skill%/}"
-  ln -sfn "$PWD/${skill%/}" ~/.cursor/skills/"${skill%/}"
-done
+./install.sh
 ```
 
 Verify the links:
@@ -23,7 +19,8 @@ ls -l ~/.claude/skills ~/.cursor/skills
 ```
 
 - Because the skills are symlinked, edits in this repository take effect in the next Claude Code or Cursor Agent session without reinstalling.
-- Rerun the loop after adding a skill. `-sfn` replaces existing links, so it is safe to run again.
+- Rerun `./install.sh` after adding, renaming or deleting a skill. It links every folder that has a `SKILL.md` and removes links into this repository whose skill no longer exists. It is safe to run again, and `./install.sh --dry-run` shows what it would change.
+- It never touches anything else in those directories, and skips (with a message) any existing file or folder that has a skill's name.
 - Leave `~/.claude/skills/synced/` (managed by claude.ai) and `~/.cursor/skills-cursor/` (Cursor's built-in skills) alone. Skill names here must not clash with anything in those folders.
 
 ## Skills
@@ -88,7 +85,7 @@ openshift        (standalone; uses the Red Hat documentation MCP server)
 
 1. Create a folder named after the skill.
 2. Add a `SKILL.md` with `name` and `description` frontmatter. Write the description so it says when the skill should be used, since the agent relies on it to decide when to load the skill.
-3. Rerun the symlink loop from Getting Started, and add the skill to the Skills table above.
+3. Run `./install.sh`, and add the skill to the Skills table above.
 4. Put long, copy-as-is files (Containerfiles, config files, CI workflows) in the skill's `templates/` folder and point to them from `SKILL.md`, instead of inlining them.
 5. Keep each rule in exactly one skill. When skills build on each other, reference the other skill by name (for example, `quarkus-rest` says to follow `java` and `quarkus`) instead of copying its rules.
 6. Run the checks before committing:
