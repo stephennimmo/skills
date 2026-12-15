@@ -46,7 +46,7 @@ Generated IDs are named after the entity, never just `id`: `Customer` has `custo
 ### Resource (`*Resource`)
 Owns the HTTP contract and nothing else.
 - Annotated with `@Path`, uses Quarkus REST (extensions `quarkus-rest-jackson`, `quarkus-smallrye-openapi`).
-- Version every endpoint in the URL: `/api/v1/customers`.
+- The REST root is `/api` (`quarkus.rest.path: /api`, set in the `quarkus` skill's configuration). Version every resource in its `@Path`: `@Path("/v1/customers")` is served at `/api/v1/customers`. Never repeat `/api` in `@Path`.
 - Accepts Request records and returns Response records only. Never exposes domain records or entities in the API.
 - Uses a separate Request record per operation: `NewCustomerRequest` for create, `EditCustomerRequest` for update. The ID comes from the path, never from the request body.
 - Validates input with `@Valid` and Bean Validation annotations on the Request record, and on query parameters.

@@ -20,6 +20,7 @@ description: Repository hygiene and commit conventions. Use before any git commi
 ## Secrets
 
 - Never put passwords, keys, tokens or client secrets in the repository, including test fixtures, sample configs and commit messages. Each stack skill says where secrets come from instead (environment variables in Quarkus `%prod`, Ansible Vault).
+- Exception: well-known throwaway credentials for local dev services (for example the `alice`/`alice` and `bob`/`bob` users in a dev Keycloak realm) may be committed, as long as they only work against a local container and never against a real system.
 - Add local secret files (`.env`, vault password files) to `.gitignore`.
 - If a secret has already been committed, tell the user right away that it must be rotated. Rewriting history does not make a pushed secret safe.
 

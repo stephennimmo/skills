@@ -39,7 +39,7 @@ ls -l ~/.claude/skills ~/.cursor/skills
 | `mkdocs`           | Material for MkDocs sites: `.venv`, assets layout, `mkdocs.yaml` and GitHub Pages deploy templates (branding optional via `red-hat-branding`)             |
 | `openshift`        | OpenShift Solution Architect answers: OpenShift 5 by default, grounded in the Red Hat documentation MCP server, then the web                              |
 | `quarkus`          | Quarkus projects: extensions, `application.yaml` profiles, dev services, Panache entities, Flyway/PostgreSQL, testing, gRPC, Containerfile templates      |
-| `quarkus-quinoa`   | Quarkus + Angular via Quinoa: adding the UI in `src/main/webui`, Quinoa config, running, shared OIDC                                                      |
+| `quarkus-quinoa`   | Quarkus + Angular via Quinoa: UI in `src/main/webui`, `/api` REST root for SPA routing, dev Keycloak realm, UI routing tests                              |
 | `quarkus-rest`     | Quarkus REST APIs: Resource/Service/Repository layering, records, paging, `ErrorResponse` mappers, OpenAPI, `@RolesAllowed`, tested templates             |
 | `red-hat-branding` | Red Hat brand standards: core palette, typography, usage rules; MkDocs and Angular overlays only when requested                                           |
 

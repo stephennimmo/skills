@@ -31,6 +31,7 @@ Add extensions with Maven: `./mvnw quarkus:add-extension -Dextensions="<extensio
 Configuration lives in `src/main/resources/application.yaml` and uses the `%dev`, `%test`, `%prod` profile structure.
 
 - Turn off the banner.
+- Serve REST endpoints under `/api` with `quarkus.rest.path`. Resources then use `@Path("/v1/...")` (see the `quarkus-rest` skill), and paths outside `/api` stay free for a UI.
 - Leave datasource and OIDC server settings unset in `%dev` and `%test` so dev services start PostgreSQL and Keycloak automatically.
 - Set real connection details only in `%prod`, read from environment variables.
 
@@ -38,6 +39,8 @@ Configuration lives in `src/main/resources/application.yaml` and uses the `%dev`
 quarkus:
   banner:
     enabled: false
+  rest:
+    path: /api
   flyway:
     migrate-at-start: true
     locations: db/migration
