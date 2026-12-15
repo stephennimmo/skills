@@ -37,7 +37,7 @@ ls -l ~/.claude/skills ~/.cursor/skills
 | `java`             | Java conventions: latest LTS, Maven, records as DTOs, `Optional` returns, constructor injection, Hibernate Validator                                      |
 | `markdown`         | Markdown conventions: summary-then-commands structure, aligned tables with alignment colons                                                               |
 | `mkdocs`           | Material for MkDocs sites: `.venv`, assets layout, `mkdocs.yaml` and GitHub Pages deploy templates (branding optional via `red-hat-branding`)             |
-| `openshift-docs`   | OpenShift Solution Architect answers: search the local `openshift-docs` markdown knowledgebase, then the web; do not copy the corpus into the skill       |
+| `openshift`        | OpenShift Solution Architect answers: OpenShift 5 by default, grounded in the Red Hat documentation MCP server, then the web                              |
 | `quarkus`          | Quarkus projects: extensions, `application.yaml` profiles, dev services, Panache entities, Flyway/PostgreSQL, testing, gRPC, Containerfile templates      |
 | `quarkus-quinoa`   | Quarkus + Angular via Quinoa: adding the UI in `src/main/webui`, Quinoa config, running, shared OIDC                                                      |
 | `quarkus-rest`     | Quarkus REST APIs: package-by-subject Resource/Service/Repository layering, request/response records, OpenAPI, `@RolesAllowed` security, endpoint tests   |
@@ -68,7 +68,7 @@ containers ◄── quarkus, ansible
 
 git              (base for every repo; quarkus, ansible, angular and markdown defer to it)
 
-openshift-docs   (standalone; corpus lives in openshift-ssa/openshift-docs)
+openshift        (standalone; uses the Red Hat documentation MCP server)
 ```
 
 - `git` applies to every repository. It owns branching (commit directly to `main` unless told otherwise), secrets, README upkeep, `.gitignore`, `.yaml` naming and commit messages, and other skills point to it instead of repeating those rules.
@@ -82,7 +82,7 @@ openshift-docs   (standalone; corpus lives in openshift-ssa/openshift-docs)
 - `red-hat-branding` owns Red Hat colors, typography and brand CSS. Apply it only when the user asks (including overlaying an MkDocs site or Angular app).
 - `containers` owns Podman, `Containerfile` and `.containerignore` naming, and Red Hat Hardened Image rules. `quarkus` and `ansible` build on it.
 - `ansible` owns Ansible project scaffolding, playbook/role conventions, FQCN usage, Vault secrets, linting, and Podman container modules. It follows `markdown` for documentation and `containers` for images.
-- `openshift-docs` stands on its own. It tells the agent how to search `/home/snimmo/projects/github/openshift-ssa/openshift-docs`; that repo holds the PDFs and markdown, not this skill.
+- `openshift` stands on its own. It defaults to OpenShift 5 and answers from official Red Hat docs through the Red Hat documentation MCP server (`red-hat-documentation`), which must be configured in Claude Code or Cursor.
 
 ### Adding a skill
 
