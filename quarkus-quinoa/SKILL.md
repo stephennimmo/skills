@@ -15,16 +15,16 @@ The Angular project always lives in `src/main/webui`.
 ./mvnw quarkus:add-extension -Dextensions="io.quarkiverse.quinoa:quarkus-quinoa"
 NG_PROJECT_NAME=crm-ng
 cd src/main
-ng new --directory webui --skip-git --routing --style scss --ssr false --zoneless false --defaults $NG_PROJECT_NAME
+ng new --directory webui --skip-git --routing --style scss --ssr false --defaults $NG_PROJECT_NAME
 cd webui
-ng add @ng-bootstrap/ng-bootstrap --skip-confirmation
-ng generate environments
+# Run the rest of the angular skill's Creating a Project steps here:
+# ng-bootstrap, environments, angular-auth-oidc-client and the ng config loop. Skip its git commands.
 cd ../../..
 yq -i '.quarkus.quinoa.enable-spa-routing = true' src/main/resources/application.yaml
 yq -i '.quarkus.quinoa.build-dir = "dist/'$NG_PROJECT_NAME'/browser"' src/main/resources/application.yaml
 ```
 
-- This is the `angular` skill's project setup, with `--skip-git` because the Quarkus project already owns the repository.
+- Only the `ng new` line differs from the `angular` skill: `--directory webui` puts the project in `src/main/webui`, and `--skip-git` is there because the Quarkus project already owns the repository.
 - The two `yq` commands are the only Quinoa configuration needed.
 
 ## Running

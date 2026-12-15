@@ -30,7 +30,7 @@ ls -l ~/.claude/skills ~/.cursor/skills
 
 | Skill              | Covers                                                                                                                                                    |
 | :---               | :---                                                                                                                                                      |
-| `angular`          | Angular conventions: project creation, ng-bootstrap, signals, `inject()`, folder and naming structure, OIDC (branding optional via `red-hat-branding`)    |
+| `angular`          | Angular conventions: zoneless signals, ng-bootstrap, `inject()`, generator suffixes, OIDC via angular-auth-oidc-client, Vitest                            |
 | `ansible`          | Ansible conventions: FQCN modules, `pb-` playbook prefix, roles, inventories, Vault secrets, `ansible-lint`, Podman modules, `ansible.cfg` template       |
 | `containers`       | Container conventions: Podman, `Containerfile`/`.containerignore` naming, Red Hat Hardened Images, UID 65532, exec-form `ENTRYPOINT`                      |
 | `git`              | Repo hygiene: commit to `main` by default, secret scan, README upkeep, `.gitignore` first, `.yaml` naming, Conventional Commits                           |
