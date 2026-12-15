@@ -1,6 +1,6 @@
 # skills
 
-Personal [Claude Code](https://claude.com/claude-code) and [Cursor Agent](https://cursor.com) skills for Git, containers, Java, Quarkus, Angular, Ansible, Markdown, MkDocs, Red Hat branding and OpenShift documentation work. Each folder is one skill, with a `SKILL.md` that the agent loads when the task matches the skill's description. Some skills also have a `templates/` folder of files to copy verbatim into a project.
+Personal [Claude Code](https://claude.com/claude-code) and [Cursor Agent](https://cursor.com) skills for Git, containers, Java, Quarkus, Angular, Ansible, Markdown, MkDocs, Red Hat branding, OpenShift documentation and OpenShift deployment work. Each folder is one skill, with a `SKILL.md` that the agent loads when the task matches the skill's description. Some skills also have a `templates/` folder of files to copy verbatim into a project.
 
 ## Getting Started
 
@@ -36,6 +36,7 @@ ls -l ~/.claude/skills ~/.cursor/skills
 | `markdown`         | Markdown conventions: summary-then-commands structure, aligned tables with alignment colons                                                              |
 | `mkdocs`           | Zensical docs sites from `mkdocs.yaml`: `.venv`, assets layout, GitHub Pages deploy template, migrating from Material for MkDocs                         |
 | `openshift`        | OpenShift Solution Architect answers: OpenShift 5 by default, grounded in the Red Hat documentation MCP server, then the web                             |
+| `openshift-deploy` | OpenShift deployment: Kustomize base and dev/test/prod overlays, Route, health probes, config and secrets, Argo CD Applications, image promotion         |
 | `quarkus`          | Quarkus projects: creation, extensions, health, `/api` REST root, profiles, dev services, Panache, Flyway/PostgreSQL, test data, Containerfile templates |
 | `quarkus-quinoa`   | Quarkus + Angular via Quinoa: UI in `src/main/webui`, `/api` REST root for SPA routing, dev Keycloak realm, UI routing tests                             |
 | `quarkus-rest`     | Quarkus REST APIs: Resource/Service/Repository layering, records, paging, `ErrorResponse` mappers, OpenAPI, `@RolesAllowed`, tested templates            |
@@ -66,7 +67,10 @@ containers ◄── quarkus, ansible
 
 git              (base for every repo; quarkus, ansible, angular and markdown defer to it)
 
-openshift        (standalone; uses the Red Hat documentation MCP server)
+openshift        (uses the Red Hat documentation MCP server)
+    ▲
+    ┊ (for anything beyond app deployment)
+openshift-deploy (deploys images from containers, configured by quarkus)
 ```
 
 - `git` applies to every repository. It owns branching (commit directly to `main` unless told otherwise), secrets, README upkeep, `.gitignore`, `.yaml` naming and commit messages, and other skills point to it instead of repeating those rules.
@@ -80,6 +84,7 @@ openshift        (standalone; uses the Red Hat documentation MCP server)
 - `red-hat-branding` owns Red Hat colors, typography and brand CSS. Apply it only when the user asks (including overlaying an MkDocs site or Angular app).
 - `containers` owns Podman, `Containerfile` and `.containerignore` naming, and Red Hat Hardened Image rules. `quarkus` and `ansible` build on it.
 - `ansible` owns Ansible project scaffolding, playbook/role conventions, FQCN usage, Vault secrets, linting, and Podman container modules. It follows `markdown` for documentation and `containers` for images.
+- `openshift-deploy` owns the `deploy/` Kustomize layout, Argo CD Applications, cluster-side config and secrets, and release promotion. It follows `containers` for the image and `quarkus` for health checks and `%prod` settings, and points to `openshift` for other OpenShift questions.
 - `openshift` stands on its own. It defaults to OpenShift 5 and answers from official Red Hat docs through the Red Hat documentation MCP server (`red-hat-documentation`), which must be configured in Claude Code or Cursor.
 
 ### Adding a skill

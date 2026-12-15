@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: customerapi-dev
+
+resources:
+  - ../../base
+
+images:
+  - name: customerapi
+    newName: quay.io/example/customerapi
+    newTag: 1.0.0
+
+configMapGenerator:
+  - name: customerapi-config
+    literals:
+      - DB_URL=jdbc:postgresql://postgresql:5432/customerapi
+      - OIDC_AUTH_SERVER_URL=https://sso.example.com/realms/crm-dev
+      - OIDC_CLIENT_ID=customerapi

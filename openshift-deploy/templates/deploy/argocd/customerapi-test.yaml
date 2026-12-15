@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: customerapi-test
+  namespace: openshift-gitops
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/example/customerapi.git
+    targetRevision: main
+    path: deploy/overlays/test
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: customerapi-test
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
