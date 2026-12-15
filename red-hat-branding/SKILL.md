@@ -146,28 +146,22 @@ theme:
 
 Only when the user asks to Red Hat–brand an Angular app: follow the `angular` skill for project structure and ng-bootstrap, then overlay brand fonts and colors in global SCSS. Do not switch the component library unless asked.
 
-Load Red Hat Text, Display, and Mono (Google Fonts or `@fontsource`). In `src/styles.scss`:
+Load Red Hat Text, Display, and Mono (Google Fonts or `@fontsource`). Then set Bootstrap's Sass variables in `src/styles.scss` **before** the Bootstrap import:
 
 ```scss
-:root {
-  --rh-red-50: #ee0000;
-  --rh-red-40: #f56e6e;
-  --rh-red-60: #a60000;
-  --rh-gray-95: #151515;
-  --rh-interaction-blue-50: #0066cc;
-  --bs-primary: var(--rh-red-50);
-  --bs-link-color: var(--rh-interaction-blue-50);
-}
+// Brand overrides must come before the Bootstrap import.
+$primary: #ee0000;    // red-50
+$danger: #f0561d;     // danger-orange-50 (red is brand, never error)
+$success: #63993d;    // success-green-50
+$link-color: #0066cc; // interaction-blue-50
 
-html {
-  font-family: "Red Hat Text", sans-serif;
-}
+$font-family-sans-serif: "Red Hat Text", sans-serif;
+$headings-font-family: "Red Hat Display", sans-serif;
+$font-family-monospace: "Red Hat Mono", monospace;
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: "Red Hat Display", sans-serif;
-}
-
-code, pre, kbd, samp {
-  font-family: "Red Hat Mono", monospace;
-}
+@import "bootstrap/scss/bootstrap";
 ```
+
+- Do not brand Bootstrap by overriding `--bs-*` CSS custom properties. Bootstrap compiles colors into each component (`.btn-primary`, focus rings), so runtime variables do not restyle them.
+- If `ng add` put `bootstrap.min.css` in the `styles` array of `angular.json`, remove it there and use the Sass import above.
+- Bootstrap picks button text color for contrast: white on red-50 (4.53:1), black on danger-orange and success-green. Keep that; it meets WCAG AA.

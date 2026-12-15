@@ -1,16 +1,47 @@
 ---
 name: git
-description: git skill for README and documentation conventions
+description: Repository hygiene and commit conventions. Use before any git commit, when initializing a repository, or when writing commit messages or .gitignore files. Owns the cross-cutting rules other skills defer to — no secrets in git, keeping the README in sync, and .yaml file naming.
 ---
 
-Prior to any commit, ensure that you have the following in place:
+## Before Every Commit
 
-- [ ] A clear and concise commit message that describes the changes made.
-- [ ] A well-structured README file that provides an overview of the project, installation instructions, usage guidelines, and any other relevant information.
-- [ ] Proper documentation for any new features or changes, including code comments and explanations where necessary.
-- [ ] Consistent code formatting and adherence to coding standards.
-- [ ] A thorough review of the code to catch any potential bugs or issues before committing.
-- [ ] Ensure that all tests pass and that the code is functioning as expected.
-- [ ] Update any relevant documentation or references to reflect the changes made in the commit.
-- [ ] If applicable, update the version number and changelog to reflect the changes made in the commit.
-- [ ] Ensure that any sensitive information, such as passwords or API keys, is not included in the commit. Double and triple check this before committing to avoid any security risks.
+1. Scan the staged changes for secrets with [gitleaks](https://github.com/gitleaks/gitleaks), and fix every finding before committing:
+   ```shell
+   gitleaks git --pre-commit --staged --redact
+   ```
+   If gitleaks is not installed, tell the user, then review `git diff --staged` for secrets by hand. Never skip the check.
+2. Update the README and any other docs the change affects. Follow the `markdown` skill for how to write them.
+3. Run the project's tests and linters (for example `./mvnw verify`, `ng test`, `ansible-lint`). Commit only when they pass.
+
+## Secrets
+
+- Never put passwords, keys, tokens or client secrets in the repository, including test fixtures, sample configs and commit messages. Each stack skill says where secrets come from instead (environment variables in Quarkus `%prod`, Ansible Vault).
+- Add local secret files (`.env`, vault password files) to `.gitignore`.
+- If a secret has already been committed, tell the user right away that it must be rotated. Rewriting history does not make a pushed secret safe.
+
+## New Repositories
+
+- Write `.gitignore` before the first `git add`. Each stack skill's init script lists its entries.
+- Git does not track empty folders. Seed each scaffolded folder with the starter file it needs instead of leaving it empty.
+
+## File Naming
+
+- YAML files end in `.yaml`, never `.yml`. Rename tool-generated `.yml` files, unless the tool only accepts `.yml`.
+
+## Commit Messages
+
+Use [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+feat(customer): add edit endpoint
+
+PUT /api/v1/customers/{customerId} so the UI can update names
+without recreating records.
+```
+
+- Format: `type(scope): summary`. The scope is optional.
+- Types: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`.
+- Summary: imperative, lowercase, no trailing period, 72 characters or fewer.
+- Body: explain why, not what. Wrap at 72 characters.
+- Breaking changes: add `!` after the type (`feat!:`) and a `BREAKING CHANGE:` footer.
+- One logical change per commit.

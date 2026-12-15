@@ -24,16 +24,31 @@ Follow [Creating your site](https://squidfunk.github.io/mkdocs-material/creating
 
 ```shell
 ORG=exarep
-SITE_DIR="${ORG}.github.io"
-mkdir -p ~/projects/github/${ORG}
-cd ~/projects/github/${ORG}
-# create repo ${SITE_DIR}, then:
+SITE_DIR=~/projects/github/${ORG}/${ORG}.github.io
+mkdir -p ${SITE_DIR} && cd ${SITE_DIR}
+git init
+
+cat > .gitignore <<'EOF'
+.venv/
+site/
+.cache/
+__pycache__/
+*.pyc
+EOF
+
 python3 -m venv .venv
 source .venv/bin/activate
 echo "mkdocs-material" > requirements.txt
 pip install -r requirements.txt
-# initialize mkdocs per Material docs, then rename mkdocs.yml → mkdocs.yaml
+
+mkdocs new .
+mv mkdocs.yml mkdocs.yaml
+mkdir -p docs/assets/images docs/assets/stylesheets
+touch docs/assets/stylesheets/extra.css
 ```
+
+- Write `.gitignore` before the first `git add` so `.venv/` and `site/` are never committed.
+- Replace the generated `mkdocs.yaml` with `templates/mkdocs.yaml`, then add `.github/workflows/ci.yaml` from `templates/ci.yaml` (see below).
 
 Always add a `README.md` covering clone, create the venv, install deps, and start the dev server.
 
@@ -67,126 +82,17 @@ ${org}.github.io/
 ```
 
 - Put images, stylesheets, and javascript under `docs/assets/`. Content pages stay outside that folder.
-- Ignore `.venv/`, `site/`, `__pycache__/`, `*.pyc`, and `.cache/`.
+- The Creating a Site script writes `.gitignore`. Keep `.venv/`, `site/`, `.cache/`, `__pycache__/` and `*.pyc` in it.
 
 ## `mkdocs.yaml` Baseline
 
-Mirror this shape; adjust `site_*`, `repo_*`, logo, palette, and `nav` for the project. Default theme is plain Material — not Red Hat branded.
-
-```yaml
-site_name: Example
-site_url: https://example.github.io
-site_description: Short description of the documentation site.
-
-repo_name: example/example.github.io
-repo_url: https://github.com/example/example.github.io
-
-theme:
-  name: material
-  logo: assets/images/logo.png
-  favicon: assets/images/logo.png
-  palette:
-    - scheme: default
-      primary: indigo
-      accent: indigo
-      toggle:
-        icon: material/brightness-7
-        name: Switch to dark mode
-    - scheme: slate
-      primary: indigo
-      accent: indigo
-      toggle:
-        icon: material/brightness-4
-        name: Switch to light mode
-  features:
-    - navigation.tabs
-    - navigation.sections
-    - navigation.expand
-    - navigation.path
-    - navigation.top
-    - navigation.footer
-    - toc.follow
-    - search.suggest
-    - search.highlight
-    - content.code.copy
-    - content.code.annotate
-  icon:
-    repo: fontawesome/brands/github
-
-extra_css:
-  - assets/stylesheets/extra.css
-
-markdown_extensions:
-  - admonition
-  - attr_list
-  - def_list
-  - footnotes
-  - md_in_html
-  - tables
-  - toc:
-      permalink: true
-  - pymdownx.details
-  - pymdownx.highlight:
-      anchor_linenums: true
-      line_spans: __span
-      pygments_lang_class: true
-  - pymdownx.inlinehilite
-  - pymdownx.superfences:
-      custom_fences:
-        - name: mermaid
-          class: mermaid
-          format: !!python/name:pymdownx.superfences.fence_code_format
-  - pymdownx.tabbed:
-      alternate_style: true
-  - pymdownx.tasklist:
-      custom_checkbox: true
-
-plugins:
-  - search
-
-nav:
-  - Home: index.md
-```
+Copy `templates/mkdocs.yaml` from this skill's folder to the repo root, then adjust `site_*`, `repo_*`, logo, palette and `nav` for the project. Keep its theme features and markdown extensions. The default theme is plain Material, not Red Hat branded.
 
 `docs/assets/stylesheets/extra.css` is for site-specific overrides. Leave it empty unless the project needs custom CSS (including Red Hat branding when requested).
 
 ## GitHub Actions Deploy
 
-`.github/workflows/ci.yaml` — deploy on push to `main` with `mkdocs gh-deploy --force` (same pattern as Material's GitHub Actions guide):
-
-```yaml
-name: ci
-
-on:
-  push:
-    branches:
-      - main
-
-permissions:
-  contents: write
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Configure Git Credentials
-        run: |
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-      - uses: actions/setup-python@v5
-        with:
-          python-version: 3.x
-      - run: echo "cache_id=$(date --utc '+%V')" >> $GITHUB_ENV
-      - uses: actions/cache@v4
-        with:
-          key: mkdocs-material-${{ env.cache_id }}
-          path: .cache
-          restore-keys: |
-            mkdocs-material-
-      - run: pip install -r requirements.txt
-      - run: mkdocs gh-deploy --force
-```
+Copy `templates/ci.yaml` from this skill's folder to `.github/workflows/ci.yaml`. It deploys on push to `main` with `mkdocs gh-deploy --force`, following Material's GitHub Actions guide, and caches `.cache` weekly.
 
 ## Writing Docs
 

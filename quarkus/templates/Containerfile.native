@@ -1,0 +1,15 @@
+# Native image for a dynamically linked Quarkus native binary.
+# Build first: ./mvnw package -Dnative
+#   (add -Dquarkus.native.container-build=true if GraalVM is not installed locally)
+# podman build -f Containerfile.native -t <image> .
+#
+# hi/core-runtime includes glibc. Do not use hi/static unless the binary
+# is fully statically linked (--static); hi/static has no glibc.
+FROM registry.access.redhat.com/hi/core-runtime:latest
+
+COPY --chown=65532:65532 --chmod=0755 target/*-runner /application
+
+EXPOSE 8080
+USER 65532
+
+ENTRYPOINT ["/application", "-Dquarkus.http.host=0.0.0.0"]

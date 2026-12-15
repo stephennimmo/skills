@@ -1,6 +1,6 @@
 # skills
 
-Personal [Claude Code](https://claude.com/claude-code) and [Cursor Agent](https://cursor.com) skills for Java, Quarkus, Angular, Ansible, Markdown, MkDocs, Red Hat branding and OpenShift documentation work. Each folder is one skill, with a `SKILL.md` that the agent loads when the task matches the skill's description.
+Personal [Claude Code](https://claude.com/claude-code) and [Cursor Agent](https://cursor.com) skills for Git, containers, Java, Quarkus, Angular, Ansible, Markdown, MkDocs, Red Hat branding and OpenShift documentation work. Each folder is one skill, with a `SKILL.md` that the agent loads when the task matches the skill's description. Some skills also have a `templates/` folder of files to copy verbatim into a project.
 
 ## Getting Started
 
@@ -31,15 +31,17 @@ ls -l ~/.claude/skills ~/.cursor/skills
 | Skill              | Covers                                                                                                                                                    |
 | :---               | :---                                                                                                                                                      |
 | `angular`          | Angular conventions: project creation, ng-bootstrap, signals, `inject()`, folder and naming structure, OIDC (branding optional via `red-hat-branding`)    |
-| `ansible`          | Ansible conventions: FQCN modules, `pb-` playbook prefix, roles, inventories, Vault secrets, `ansible-lint`, Podman containers, `iac-` repo prefix       |
+| `ansible`          | Ansible conventions: FQCN modules, `pb-` playbook prefix, roles, inventories, Vault secrets, `ansible-lint`, Podman modules, `ansible.cfg` template       |
+| `containers`       | Container conventions: Podman, `Containerfile`/`.containerignore` naming, Red Hat Hardened Images, UID 65532, exec-form `ENTRYPOINT`                      |
+| `git`              | Repo hygiene: secret scan before commit, README upkeep, `.gitignore` first, `.yaml` naming, Conventional Commits                                          |
 | `java`             | Java conventions: latest LTS, Maven, records as DTOs, `Optional` returns, constructor injection, Hibernate Validator                                      |
-| `markdown`         | Markdown conventions: summary-then-commands structure, aligned tables with alignment colons, keep docs in sync with changes                               |
-| `mkdocs`           | Material for MkDocs sites: `mkdocs.yaml`, `.venv`, assets layout, GitHub Pages Actions deploy (branding optional via `red-hat-branding` when requested)   |
+| `markdown`         | Markdown conventions: summary-then-commands structure, aligned tables with alignment colons                                                               |
+| `mkdocs`           | Material for MkDocs sites: `.venv`, assets layout, `mkdocs.yaml` and GitHub Pages deploy templates (branding optional via `red-hat-branding`)             |
 | `openshift-docs`   | OpenShift Solution Architect answers: search the local `openshift-docs` markdown knowledgebase, then the web; do not copy the corpus into the skill       |
-| `quarkus`          | Quarkus projects: extensions, `application.yaml` profiles, dev services, Panache entities, Flyway/PostgreSQL, testing, Protobuf/gRPC, Containerfiles     |
-| `quarkus-quinoa`   | Quarkus + Angular via Quinoa: adding the UI in `src/main/webui`, Quinoa config, running, shared OIDC                                                     |
+| `quarkus`          | Quarkus projects: extensions, `application.yaml` profiles, dev services, Panache entities, Flyway/PostgreSQL, testing, gRPC, Containerfile templates      |
+| `quarkus-quinoa`   | Quarkus + Angular via Quinoa: adding the UI in `src/main/webui`, Quinoa config, running, shared OIDC                                                      |
 | `quarkus-rest`     | Quarkus REST APIs: package-by-subject Resource/Service/Repository layering, request/response records, OpenAPI, `@RolesAllowed` security, endpoint tests   |
-| `red-hat-branding` | Red Hat brand standards: core palette, typography, usage rules; MkDocs and Angular overlays only when requested                                            |
+| `red-hat-branding` | Red Hat brand standards: core palette, typography, usage rules; MkDocs and Angular overlays only when requested                                           |
 
 ## Details
 
@@ -60,52 +62,32 @@ markdown ──► mkdocs
                   ┊ (optional, when asked)
          red-hat-branding
 
-ansible          (standalone; references markdown for docs)
+ansible          (references markdown for docs, containers for Podman)
+
+containers ◄── quarkus, ansible
+
+git              (base for every repo; quarkus, ansible, angular and markdown defer to it)
 
 openshift-docs   (standalone; corpus lives in openshift-ssa/openshift-docs)
 ```
 
+- `git` applies to every repository. It owns secrets, README upkeep, `.gitignore`, `.yaml` naming and commit messages, and other skills point to it instead of repeating those rules.
 - `java` applies to all Java code.
-- `quarkus` builds on `java` and owns project-wide rules: configuration, persistence, testing setup and Containerfiles.
+- `quarkus` builds on `java` and `containers` and owns project-wide rules: configuration, persistence, testing setup and the JVM/native Containerfile templates.
 - `quarkus-rest` builds on `java` and `quarkus` and owns the REST layering, security and endpoint tests.
 - `angular` stands on its own for any Angular code. Apps are not Red Hat branded by default.
 - `quarkus-quinoa` combines `quarkus`, `quarkus-rest` and `angular` for a Quarkus project that serves an Angular UI.
 - `markdown` applies to all Markdown writing.
-- `mkdocs` builds on `markdown` and owns Material for MkDocs sites, config, assets and GitHub Pages deploy. Sites are not Red Hat branded by default.
+- `mkdocs` builds on `markdown` and owns Material for MkDocs sites, the `mkdocs.yaml` and deploy workflow templates, and assets. Sites are not Red Hat branded by default.
 - `red-hat-branding` owns Red Hat colors, typography and brand CSS. Apply it only when the user asks (including overlaying an MkDocs site or Angular app).
-- `ansible` stands on its own. It owns Ansible project scaffolding, playbook/role conventions, FQCN usage, Vault secrets, linting, and Podman container modules. It follows `markdown` for documentation.
+- `containers` owns Podman, `Containerfile` and `.containerignore` naming, and Red Hat Hardened Image rules. `quarkus` and `ansible` build on it.
+- `ansible` owns Ansible project scaffolding, playbook/role conventions, FQCN usage, Vault secrets, linting, and Podman container modules. It follows `markdown` for documentation and `containers` for images.
 - `openshift-docs` stands on its own. It tells the agent how to search `/home/snimmo/projects/github/openshift-ssa/openshift-docs`; that repo holds the PDFs and markdown, not this skill.
-
-### Layout
-
-```
-skills/
-├── angular/
-│   └── SKILL.md
-├── ansible/
-│   └── SKILL.md
-├── java/
-│   └── SKILL.md
-├── markdown/
-│   └── SKILL.md
-├── mkdocs/
-│   └── SKILL.md
-├── openshift-docs/
-│   └── SKILL.md
-├── red-hat-branding/
-│   └── SKILL.md
-├── quarkus/
-│   └── SKILL.md
-├── quarkus-quinoa/
-│   └── SKILL.md
-├── quarkus-rest/
-│   └── SKILL.md
-└── README.md
-```
 
 ### Adding a skill
 
 1. Create a folder named after the skill.
 2. Add a `SKILL.md` with `name` and `description` frontmatter. Write the description so it says when the skill should be used, since the agent relies on it to decide when to load the skill.
 3. Rerun the symlink loop from Getting Started, and add the skill to the Skills table above.
-4. Keep each rule in exactly one skill. When skills build on each other, reference the other skill by name (for example, `quarkus-rest` says to follow `java` and `quarkus`) instead of copying its rules.
+4. Put long, copy-as-is files (Containerfiles, config files, CI workflows) in the skill's `templates/` folder and point to them from `SKILL.md`, instead of inlining them.
+5. Keep each rule in exactly one skill. When skills build on each other, reference the other skill by name (for example, `quarkus-rest` says to follow `java` and `quarkus`) instead of copying its rules.

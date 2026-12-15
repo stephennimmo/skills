@@ -14,10 +14,10 @@ cd "$NG_PROJECT_NAME"
 ng add @ng-bootstrap/ng-bootstrap --skip-confirmation
 ng generate environments
 git add .
-git commit -m 'Angular project init'
+git commit -m 'chore: initialize angular project'
 ```
 
-- Use the latest LTS release of Angular.
+- Use the latest stable major release of Angular, the one Angular lists as Active (npm tag `latest`). In Angular, LTS means the previous major, which only gets security and regression fixes.
 - The dev server runs on port 4200.
 - Inside an existing Quarkus project using Quinoa, add `--skip-git` to `ng new` and skip the `git` commands. Follow the `quarkus-quinoa` skill for where the project goes and how Quarkus serves it.
 
@@ -49,4 +49,4 @@ export interface Account {
 ## Security
 
 - Authentication uses OIDC. Keycloak is the reference provider, but stay provider-agnostic: only standard OIDC configuration, so any OIDC provider can be swapped in.
-- Never commit secrets. A browser app uses a public OIDC client, so it never needs a client secret.
+- A browser app uses a public OIDC client, so it never needs a client secret. Follow the `git` skill for keeping secrets out of the repository.

@@ -7,7 +7,7 @@ description: Markdown writing conventions. Use when creating or editing Markdown
 
 When generating documentation, put a short summary first, then the instructions and commands, then details below the instructions.
 
-When a README or other documentation already exists, update it when the project changes.
+Keeping docs in sync with code changes is part of the `git` skill's pre-commit checklist.
 
 ## Tables
 

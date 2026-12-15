@@ -1,18 +1,18 @@
 ---
 name: ansible
-description: Ansible coding conventions. Use when writing, generating or reviewing any Ansible code, including choosing the Ansible version, designing playbooks and roles, wiring dependencies, and adding validation.
+description: Ansible conventions. Use when creating an Ansible project or iac- repository, or when writing, generating or reviewing any Ansible code, including playbooks, roles, inventories and group_vars, collections, Ansible Vault secrets, ansible-lint, ansible.cfg, and managing Podman containers with Ansible.
 ---
 
 Follow the `markdown` skill for README and documentation conventions.
+Follow the `git` skill for secrets, `.yaml` naming and commits.
 
 ## Stack
 
 - Target platforms: RHEL and Fedora (use `dnf`, not `apt`).
 - Preferred cloud: AWS, `us-east-2` region.
-- All YAML files end in `.yaml`, never `.yml`.
 - Python environment: `.venv` at the project root. Install with `pip install -r requirements.txt`.
 - Always use **FQCN** (Fully Qualified Collection Names) for all module actions, including builtins: `ansible.builtin.copy`, not `copy`.
-- Absolutely no sensitive information (passwords, keys, tokens) in the git repository. Use Ansible Vault for any secrets that must live alongside the code, and prefer external secret stores (e.g., AWS Secrets Manager with ExternalSecretsOperator) in production.
+- Use Ansible Vault for any secrets that must live alongside the code, and prefer external secret stores (e.g., AWS Secrets Manager with ExternalSecretsOperator) in production.
 
 ## Creating a New Ansible Project
 
@@ -23,6 +23,16 @@ ORG=exarep
 PROJECT=platform
 REPO_DIR=~/projects/github/${ORG}/iac-${PROJECT}
 mkdir -p ${REPO_DIR} && cd ${REPO_DIR}
+git init
+
+cat > .gitignore <<'EOF'
+.venv/
+*.retry
+collections/ansible_collections/
+.vault_password
+__pycache__/
+*.pyc
+EOF
 
 python3 -m venv .venv
 source .venv/bin/activate
@@ -30,10 +40,22 @@ echo "ansible" > requirements.txt
 echo "ansible-lint" >> requirements.txt
 pip install -r requirements.txt
 
-mkdir -p playbooks roles inventories group_vars host_vars files templates
-touch ansible.cfg
-git init && git add . && git commit -m 'Ansible project init'
+mkdir -p playbooks roles collections
+for env in dev test prod; do
+  mkdir -p inventories/${env}/{group_vars/all,host_vars}
+  echo '---' > inventories/${env}/hosts.yaml
+  echo '---' > inventories/${env}/group_vars/all/vars.yaml
+done
+echo '---' > playbooks/pb-site.yaml
+printf -- '---\ncollections: []\n' > collections/requirements.yaml
+touch README.md
+# Copy templates/ansible.cfg from this skill's folder to the project root here.
+
+git add . && git commit -m 'chore: initialize ansible project'
 ```
+
+- Write `.gitignore` before the first `git add` so `.venv/` is never committed.
+- Git does not track empty folders, so seed each folder with the starter file it needs.
 
 Always add a `README.md` covering clone, create the venv, install deps, and how to run the playbooks.
 
@@ -45,16 +67,15 @@ iac-${project_name}/
 ├── inventories/
 │   ├── dev/
 │   │   ├── hosts.yaml
-│   │   └── group_vars/
-│   │       └── all.yaml
+│   │   ├── group_vars/
+│   │   │   └── all/
+│   │   │       ├── vars.yaml
+│   │   │       └── vault.yaml
+│   │   └── host_vars/
 │   ├── test/
-│   │   ├── hosts.yaml
-│   │   └── group_vars/
-│   │       └── all.yaml
+│   │   └── ...                 # same layout as dev
 │   └── prod/
-│       ├── hosts.yaml
-│       └── group_vars/
-│           └── all.yaml
+│       └── ...                 # same layout as dev
 ├── playbooks/
 │   ├── pb-site.yaml
 │   ├── pb-provision.yaml
@@ -62,7 +83,8 @@ iac-${project_name}/
 ├── roles/
 │   └── example_role/
 │       ├── defaults/
-│       │   └── main.yaml
+│       │   └── main.yaml       # cross-environment defaults
+│       ├── files/
 │       ├── handlers/
 │       │   └── main.yaml
 │       ├── meta/
@@ -72,11 +94,6 @@ iac-${project_name}/
 │       ├── templates/
 │       └── vars/
 │           └── main.yaml
-├── group_vars/
-│   └── all.yaml
-├── host_vars/
-├── files/
-├── templates/
 ├── collections/
 │   └── requirements.yaml
 ├── requirements.txt
@@ -87,39 +104,31 @@ iac-${project_name}/
 - **Playbooks** go in the `playbooks/` folder and are prefixed with `pb-`: `pb-site.yaml`, `pb-provision.yaml`, `pb-deploy.yaml`.
 - **Roles** go in the `roles/` folder. Use `ansible-galaxy role init` to scaffold new roles, then rename any `.yml` files to `.yaml`.
 - **Inventories** are organized by environment: `inventories/dev/`, `inventories/test/`, `inventories/prod/`.
-- `group_vars/` and `host_vars/` at the project root hold cross-environment defaults. Environment-specific overrides go in `inventories/${env}/group_vars/`.
+- Do not create `group_vars/`, `host_vars/`, `files/` or `templates/` at the project root. Ansible only loads `group_vars`/`host_vars` next to the inventory or the playbook, and resolves `files`/`templates` relative to the playbook or role, so root-level folders are silently ignored.
+- Cross-environment defaults go in each role's `defaults/main.yaml`. Role defaults have the lowest precedence, so environment values always win.
+- Environment-specific values go in `inventories/${env}/group_vars/` and `inventories/${env}/host_vars/`.
+- Static files and Jinja2 templates live in the role that uses them (`roles/${role}/files/`, `roles/${role}/templates/`).
 
 ## `ansible.cfg`
 
-```ini
-[defaults]
-inventory = inventories/dev/hosts.yaml
-roles_path = roles
-collections_path = collections
-remote_user = ansible
-host_key_checking = False
-retry_files_enabled = False
-stdout_callback = yaml
+Copy `templates/ansible.cfg` from this skill's folder to the project root. It points at the `dev` inventory, the project's `roles/` and `collections/`, uses YAML output, and becomes root with sudo.
 
-[privilege_escalation]
-become = True
-become_method = sudo
-become_user = root
-become_ask_pass = False
-```
+- Keep SSH host key checking on. Never set `host_key_checking = False` in `ansible.cfg`. For throwaway dev hosts only, disable it for a single run with `ANSIBLE_HOST_KEY_CHECKING=False ansible-playbook ...`.
 
 ## Collections
 
-Declare collection dependencies in `collections/requirements.yaml` and install them before running playbooks.
+Declare collection dependencies in `collections/requirements.yaml` and install them before running playbooks. Install everything from Ansible Galaxy.
 
 ```yaml
 collections:
-  - name: ansible.builtin
   - name: ansible.posix
   - name: amazon.aws
   - name: community.general
-  - name: redhat.rhel_system_roles
+  - name: fedora.linux_system_roles
 ```
+
+- Never list `ansible.builtin`. It ships with ansible-core and is not installable from Galaxy.
+- For RHEL system roles, use `fedora.linux_system_roles` (Galaxy), not `redhat.rhel_system_roles` (Automation Hub only).
 
 ```shell
 ansible-galaxy collection install -r collections/requirements.yaml
@@ -210,15 +219,15 @@ webserver_document_root: /var/www/html
 
 ## Variables and Secrets
 
-- Use `group_vars/` and `host_vars/` for inventory-scoped variables. Keep variable definitions close to the inventory they apply to.
-- Encrypt sensitive values with Ansible Vault. Store vault-encrypted files alongside the variable files they belong to with a `vault_` prefix: `group_vars/all/vault_secrets.yaml`.
+- Use `inventories/${env}/group_vars/` and `inventories/${env}/host_vars/` for inventory-scoped variables. Make each group a folder (`group_vars/all/`) so clear-text and encrypted files sit side by side.
+- Encrypt sensitive values with Ansible Vault in a file named `vault.yaml` next to the `vars.yaml` it belongs to: `inventories/${env}/group_vars/all/vault.yaml`.
 - Reference vault variables with a `vault_` prefix and assign them to normal variable names in the clear-text file so the mapping is obvious:
 
 ```yaml
-# group_vars/all/all.yaml
+# inventories/dev/group_vars/all/vars.yaml
 db_password: "{{ vault_db_password }}"
 
-# group_vars/all/vault_secrets.yaml (vault-encrypted)
+# inventories/dev/group_vars/all/vault.yaml (vault-encrypted)
 vault_db_password: supersecret
 ```
 
@@ -244,11 +253,9 @@ all:
 
 ## Containers
 
-When managing containers with Ansible, assume Podman.
+Follow the `containers` skill for Podman, file naming and image sources.
 
 - Use `containers.podman.podman_container` and `containers.podman.podman_image`, not Docker modules.
-- Name container definition files `Containerfile`, not `Dockerfile`.
-- Source images from Red Hat registries: `registry.access.redhat.com/hi/...`, `registry.redhat.io`, `quay.io`.
 - Add `containers.podman` to `collections/requirements.yaml`.
 
 ## Linting
@@ -264,14 +271,7 @@ Address all warnings. In particular: every task must have a `name`, FQCN must be
 
 ## `.gitignore`
 
-```gitignore
-.venv/
-*.retry
-collections/ansible_collections/
-.vault_password
-__pycache__/
-*.pyc
-```
+The project-creation script writes `.gitignore`. Keep `.venv/`, `*.retry`, `collections/ansible_collections/`, `.vault_password`, `__pycache__/` and `*.pyc` in it.
 
 ## Running Playbooks
 

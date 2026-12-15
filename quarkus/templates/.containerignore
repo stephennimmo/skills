@@ -1,0 +1,8 @@
+# Ignore everything, then re-include only the Quarkus build outputs.
+# Nested outputs need both lines; a single !target/quarkus-app/* is not enough.
+*
+!target/*-runner
+!target/*-runner.jar
+!target/lib/*
+!target/quarkus-app/
+!target/quarkus-app/**

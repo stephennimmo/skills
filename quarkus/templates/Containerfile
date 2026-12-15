@@ -1,0 +1,18 @@
+# JVM image for a Quarkus fast-jar. Build first: ./mvnw package
+# podman build -t <image> .
+FROM registry.access.redhat.com/hi/openjdk:latest-runtime
+
+ENV JAVA_TOOL_OPTIONS="-Dquarkus.http.host=0.0.0.0 -Djava.util.logging.manager=org.jboss.logmanager.LogManager -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError"
+WORKDIR /deployments
+
+# Copy Quarkus layers separately so the library layer stays cacheable.
+COPY --chown=65532:65532 target/quarkus-app/lib/ /deployments/lib/
+COPY --chown=65532:65532 target/quarkus-app/*.jar /deployments/
+COPY --chown=65532:65532 target/quarkus-app/app/ /deployments/app/
+COPY --chown=65532:65532 target/quarkus-app/quarkus/ /deployments/quarkus/
+
+EXPOSE 8080
+USER 65532
+
+# Hardened images have no run-java.sh; start with java -jar.
+ENTRYPOINT ["java", "-jar", "/deployments/quarkus-run.jar"]

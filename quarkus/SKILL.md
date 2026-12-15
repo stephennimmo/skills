@@ -5,14 +5,13 @@ description: Quarkus project conventions. Use when creating or changing any Quar
 
 Follow the `java` skill for general Java conventions (records, Optional, constructor injection, validation).
 For REST endpoints and the Resource → Service → Repository layering, also follow the `quarkus-rest` skill.
+Follow the `git` skill for secrets, README upkeep, `.yaml` naming and commits.
 
 ## Project Basics
 
 - API projects listen on port 8080.
-- YAML files end in `.yaml`, not `.yml`.
 - Use dev services whenever running locally. Don't hand-configure a local database or OIDC server.
-- Absolutely no sensitive information (passwords, client secrets, tokens) in the git repository. Read them from environment variables in `%prod`.
-- When code changes, update the README and any other documentation in the project.
+- Read secrets (passwords, client secrets, tokens) from environment variables in `%prod`.
 
 ## Extensions
 
@@ -141,61 +140,22 @@ enum ConnectionType {
 }
 ```
 
-## Containerfiles (Red Hat Hardened Images)
+## Containerfiles
 
-Assume Podman. Name the files `Containerfile`, never `Dockerfile`. Source all images from Red Hat registries (`registry.access.redhat.com/hi/...`, `registry.redhat.io`, `quay.io`).
+Follow the `containers` skill for Podman, file naming, Red Hat Hardened Images and registries. Quarkus-specific rules:
 
 - Put Containerfiles at the **project root**. Delete the generated files under `src/main/docker/`; the root Containerfiles are the source of truth.
-- Red Hat Hardened Images are **distroless**: no shell, no package manager, no `run-java.sh`.
-- The default runtime user is **UID 65532**. Always `COPY --chown=65532:65532` and end with `USER 65532`.
-- Use exec-form `ENTRYPOINT` only.
+- Copy these templates from this skill's `templates/` folder to the project root, then adjust only what the project needs:
 
-### JVM: `Containerfile`
-- Base: `registry.access.redhat.com/hi/openjdk:latest-runtime`
-- Prerequisite: `./mvnw package` (fast-jar under `target/quarkus-app/`)
-- Copy Quarkus layers separately so library layers stay cacheable:
-```dockerfile
-COPY --chown=65532:65532 target/quarkus-app/lib/ /deployments/lib/
-COPY --chown=65532:65532 target/quarkus-app/*.jar /deployments/
-COPY --chown=65532:65532 target/quarkus-app/app/ /deployments/app/
-COPY --chown=65532:65532 target/quarkus-app/quarkus/ /deployments/quarkus/
-```
-- Start with `java -jar` (this image has no `run-java.sh`):
-```dockerfile
-ENV JAVA_TOOL_OPTIONS="-Dquarkus.http.host=0.0.0.0 -Djava.util.logging.manager=org.jboss.logmanager.LogManager -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError"
-WORKDIR /deployments
-EXPOSE 8080
-USER 65532
-ENTRYPOINT ["java", "-jar", "/deployments/quarkus-run.jar"]
-```
-- Default build (no `-f`): `podman build -t <image> .`
+| Template               | Image  | Build first               | Build the image                                     |
+| :---                   | :---   | :---                      | :---                                                |
+| `Containerfile`        | JVM    | `./mvnw package`          | `podman build -t <image> .`                         |
+| `Containerfile.native` | Native | `./mvnw package -Dnative` | `podman build -f Containerfile.native -t <image> .` |
+| `.containerignore`     | Both   |                           |                                                     |
 
-### Native: `Containerfile.native`
-- Base: `registry.access.redhat.com/hi/core-runtime:latest` (includes **glibc**; a standard dynamically linked Quarkus native binary runs here)
-- Do **not** use `registry.access.redhat.com/hi/static:latest` unless the binary is fully statically linked (`--static`). `hi/static` has no glibc.
-- Prerequisite: `./mvnw package -Dnative` (or add `-Dquarkus.native.container-build=true` if GraalVM is not local)
-- Copy the runner as a single executable:
-```dockerfile
-COPY --chown=65532:65532 --chmod=0755 target/*-runner /application
-EXPOSE 8080
-USER 65532
-ENTRYPOINT ["/application", "-Dquarkus.http.host=0.0.0.0"]
-```
-- Build with an explicit file: `podman build -f Containerfile.native -t <image> .`
-
-### `.containerignore`
-Name the file `.containerignore`, not `.dockerignore`. The context must ignore the rest of the tree but **keep nested** Quarkus outputs (a single `!target/quarkus-app/*` is not enough):
-```gitignore
-*
-!target/*-runner
-!target/*-runner.jar
-!target/lib/*
-!target/quarkus-app/
-!target/quarkus-app/**
-```
-
-### Podman Compose
-- Don't put a `version` key in Podman Compose files.
+- JVM: base `registry.access.redhat.com/hi/openjdk:latest-runtime`. Copy the fast-jar layers separately so the library layer stays cacheable, and start with `java -jar` (the image has no `run-java.sh`).
+- Native: base `registry.access.redhat.com/hi/core-runtime:latest`, which includes glibc. Do **not** use `hi/static` unless the binary is fully statically linked (`--static`). Add `-Dquarkus.native.container-build=true` when GraalVM is not installed locally.
+- `.containerignore` must keep nested Quarkus outputs. A single `!target/quarkus-app/*` is not enough.
 
 ### Documenting the images
 In the project README, document both flows: JVM `Containerfile` vs native `Containerfile.native`, matching image names on `podman build` and `podman run`.
