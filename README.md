@@ -33,7 +33,7 @@ ls -l ~/.claude/skills ~/.cursor/skills
 | `angular`          | Angular conventions: project creation, ng-bootstrap, signals, `inject()`, folder and naming structure, OIDC (branding optional via `red-hat-branding`)    |
 | `ansible`          | Ansible conventions: FQCN modules, `pb-` playbook prefix, roles, inventories, Vault secrets, `ansible-lint`, Podman modules, `ansible.cfg` template       |
 | `containers`       | Container conventions: Podman, `Containerfile`/`.containerignore` naming, Red Hat Hardened Images, UID 65532, exec-form `ENTRYPOINT`                      |
-| `git`              | Repo hygiene: secret scan before commit, README upkeep, `.gitignore` first, `.yaml` naming, Conventional Commits                                          |
+| `git`              | Repo hygiene: commit to `main` by default, secret scan, README upkeep, `.gitignore` first, `.yaml` naming, Conventional Commits                           |
 | `java`             | Java conventions: latest LTS, Maven, records as DTOs, `Optional` returns, constructor injection, Hibernate Validator                                      |
 | `markdown`         | Markdown conventions: summary-then-commands structure, aligned tables with alignment colons                                                               |
 | `mkdocs`           | Material for MkDocs sites: `.venv`, assets layout, `mkdocs.yaml` and GitHub Pages deploy templates (branding optional via `red-hat-branding`)             |
@@ -71,7 +71,7 @@ git              (base for every repo; quarkus, ansible, angular and markdown de
 openshift-docs   (standalone; corpus lives in openshift-ssa/openshift-docs)
 ```
 
-- `git` applies to every repository. It owns secrets, README upkeep, `.gitignore`, `.yaml` naming and commit messages, and other skills point to it instead of repeating those rules.
+- `git` applies to every repository. It owns branching (commit directly to `main` unless told otherwise), secrets, README upkeep, `.gitignore`, `.yaml` naming and commit messages, and other skills point to it instead of repeating those rules.
 - `java` applies to all Java code.
 - `quarkus` builds on `java` and `containers` and owns project-wide rules: configuration, persistence, testing setup and the JVM/native Containerfile templates.
 - `quarkus-rest` builds on `java` and `quarkus` and owns the REST layering, security and endpoint tests.

@@ -3,6 +3,10 @@ name: git
 description: Repository hygiene and commit conventions. Use before any git commit, when initializing a repository, or when writing commit messages or .gitignore files. Owns the cross-cutting rules other skills defer to — no secrets in git, keeping the README in sync, and .yaml file naming.
 ---
 
+## Branching
+
+- Commit and push directly to `main` by default. Do not create feature branches or pull requests unless the user asks for them.
+
 ## Before Every Commit
 
 1. Scan the staged changes for secrets with [gitleaks](https://github.com/gitleaks/gitleaks), and fix every finding before committing:
