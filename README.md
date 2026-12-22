@@ -32,7 +32,7 @@ ls -l ~/.claude/skills ~/.cursor/skills
 | `angular`          | Angular conventions: zoneless signals, ng-bootstrap, `inject()`, generator suffixes, OIDC via angular-auth-oidc-client, Vitest                                       |
 | `ansible`          | Ansible conventions: FQCN modules, `pb-` playbook prefix, roles, inventories, Vault secrets, `ansible-lint`, Podman modules, `ansible.cfg` template                  |
 | `containers`       | Container conventions: Podman, `Containerfile`/`.containerignore` naming, Red Hat Hardened Images, UID 65532, exec-form `ENTRYPOINT`                                 |
-| `git`              | Repo hygiene: commit to `main` by default, secret scan, README upkeep, `.gitignore` first, `.yaml` naming, Conventional Commits                                      |
+| `git`              | Repo hygiene: commit and push only when asked, always on `main`, secret scan, README upkeep, `.gitignore` first, `.yaml` naming                                      |
 | `java`             | Java conventions: Java 25 LTS, `./mvnw`, records, `Optional`, constructor injection, validation, JBoss Logging, exceptions, `.editorconfig`, test naming             |
 | `markdown`         | Markdown conventions: summary-then-commands structure, aligned tables with alignment colons                                                                          |
 | `openshift`        | OpenShift Solution Architect answers: OpenShift 5 by default, grounded in the Red Hat documentation MCP server, then the web                                         |
@@ -77,7 +77,7 @@ openshift        (uses the Red Hat documentation MCP server)
 openshift-deploy (deploys images from containers, configured by quarkus)
 ```
 
-- `git` applies to every repository. It owns branching (commit directly to `main` unless told otherwise), secrets, README upkeep, `.gitignore`, `.yaml` naming and commit messages, and other skills point to it instead of repeating those rules.
+- `git` applies to every repository. It owns when to commit and push (only when explicitly asked), branching (always on `main` unless told otherwise), secrets, README upkeep, `.gitignore`, `.yaml` naming and commit messages, and other skills point to it instead of repeating those rules.
 - `java` applies to all Java code.
 - `quarkus` builds on `java` and `containers` and owns project-wide rules: configuration, persistence, testing setup and the JVM/native Containerfile templates.
 - `quarkus-rest` builds on `java` and `quarkus` and owns the REST layering, security and endpoint tests.

@@ -1,11 +1,18 @@
 ---
 name: git
-description: Repository hygiene and commit conventions. Use before any git commit, when initializing a repository, or when writing commit messages or .gitignore files. Owns the cross-cutting rules other skills defer to — no secrets in git, keeping the README in sync, and .yaml file naming.
+description: Repository hygiene and commit conventions. Use before any git commit or push, when initializing a repository, or when writing commit messages or .gitignore files. Owns the cross-cutting rules other skills defer to — commit and push only when explicitly asked, always on main, no secrets in git, keeping the README in sync, and .yaml file naming.
 ---
+
+## When to Commit and Push
+
+- Commit only when the user explicitly asks you to commit. Push only when the user explicitly asks you to push. Finishing a change, passing tests or an earlier approval is not a request to commit or push.
+- When a change is ready, stop and tell the user it is ready to commit. Don't commit or push on your own.
+- Asking to commit is not asking to push. Push only when the user also asks for that.
 
 ## Branching
 
-- Commit and push directly to `main` by default. Do not create feature branches or pull requests unless the user asks for them.
+- Always commit on the `main` branch unless the user says otherwise. Do not create feature branches or pull requests unless the user asks for them.
+- If the working tree is on another branch, tell the user before committing instead of switching on your own.
 
 ## Before Every Commit
 
