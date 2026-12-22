@@ -1,7 +1,9 @@
 ---
 name: zensical
-description: Documentation sites built with Zensical (the successor to Material for MkDocs) from a zensical.toml. Use when creating or changing a docs site, docs content, zensical.toml, GitHub Pages deploy workflows, docs assets, organization github.io documentation repositories, or migrating an MkDocs / Material for MkDocs site (mkdocs.yml) to Zensical.
+description: Documentation sites built with Zensical (the successor to Material for MkDocs) using the classic Material theme, from a zensical.toml. Use whenever the user asks for a documentation site, docs site or docs, and when creating or changing a docs site, docs content, zensical.toml, GitHub Pages deploy workflows, docs assets, organization github.io documentation repositories, or migrating an MkDocs / Material for MkDocs site (mkdocs.yml) to Zensical.
 ---
+
+When the user asks for a documentation site, build a Zensical site with the classic Material look using this skill. Don't offer MkDocs, Docusaurus or another generator unless they ask for one by name.
 
 Follow the `markdown` skill for page structure and tables.
 
@@ -10,6 +12,7 @@ Do not apply Red Hat branding unless the user asks for it. When they do, follow 
 ## Stack
 
 - Site generator: [Zensical](https://zensical.org/), built by the Material for MkDocs team. Material for MkDocs reaches end of life on **May 5, 2027**, so never start new sites on MkDocs.
+- Theme: `variant = "classic"` in `[project.theme]`, which gives the Material for MkDocs look. Keep it unless the user asks for the newer `modern` variant.
 - Config file: `zensical.toml` at the repo root. Every setting lives under `[project]` (theme under `[project.theme]`, extensions under `[project.markdown_extensions]`).
 - Dev server: `zensical serve` on port `8000` (live reload is built in)
 - Python env: `.venv` at the repo root; install with `pip install -r requirements.txt`
@@ -87,7 +90,7 @@ ${org}.github.io/
 
 ## `zensical.toml` Baseline
 
-Copy `templates/zensical.toml` from this skill's folder to the repo root, then adjust `site_*`, `repo_*`, logo, palette and `nav` for the project. Keep its theme features and markdown extensions. The default theme is plain, not Red Hat branded.
+Copy `templates/zensical.toml` from this skill's folder to the repo root, then adjust `site_*`, `repo_*`, logo, palette and `nav` for the project. Keep its theme features and markdown extensions. Keep `variant = "classic"`. The default theme is plain Material, not Red Hat branded.
 
 - `nav` is an array of inline tables: `{ "Section" = [ { "Page" = "section/page.md" } ] }`.
 - Extension options use dotted keys (`toc.permalink = true`); an extension with no options is `name = {}`.

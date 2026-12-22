@@ -42,7 +42,7 @@ ls -l ~/.claude/skills ~/.cursor/skills
 | `quarkus-rest`     | Quarkus REST APIs: Resource/Service/Repository layering, records, paging, `ErrorResponse` mappers, OpenAPI, `@RolesAllowed`, tested templates                        |
 | `red-hat-branding` | Red Hat brand standards: core palette, color families, information colors, typography, links; docs and Angular overlays only when requested                          |
 | `red-hat-slides`   | PowerPoint decks from the Red Hat standard template: YAML deck spec, bundled build script, slide types, editable architecture diagrams, content limits, visual check |
-| `zensical`         | Zensical docs sites from `zensical.toml`: `.venv`, assets layout, GitHub Pages deploy template, migrating from MkDocs                                                |
+| `zensical`         | Documentation sites: Zensical with classic Material theme, `zensical.toml`, `.venv`, assets, GitHub Pages deploy, MkDocs migration                                   |
 
 ## Details
 

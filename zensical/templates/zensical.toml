@@ -13,6 +13,7 @@ nav = [
 extra_css = ["assets/stylesheets/extra.css"]
 
 [project.theme]
+variant = "classic"
 language = "en"
 logo = "assets/images/logo.png"
 favicon = "assets/images/logo.png"
