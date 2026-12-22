@@ -1,6 +1,6 @@
 # skills
 
-Personal [Claude Code](https://claude.com/claude-code) and [Cursor Agent](https://cursor.com) skills for Git, containers, Java, Quarkus, Angular, Ansible, Markdown, MkDocs, Red Hat branding, Red Hat slide decks, OpenShift documentation and OpenShift deployment work. Each folder is one skill, with a `SKILL.md` that the agent loads when the task matches the skill's description. Some skills also have a `templates/` folder of files to copy verbatim into a project, a `scripts/` folder of tools the agent runs, or an `assets/` folder of files those tools read.
+Personal [Claude Code](https://claude.com/claude-code) and [Cursor Agent](https://cursor.com) skills for Git, containers, Java, Quarkus, Angular, Ansible, Markdown, Zensical docs sites, Red Hat branding, Red Hat slide decks, OpenShift documentation and OpenShift deployment work. Each folder is one skill, with a `SKILL.md` that the agent loads when the task matches the skill's description. Some skills also have a `templates/` folder of files to copy verbatim into a project, a `scripts/` folder of tools the agent runs, or an `assets/` folder of files those tools read.
 
 ## Getting Started
 
@@ -35,7 +35,6 @@ ls -l ~/.claude/skills ~/.cursor/skills
 | `git`              | Repo hygiene: commit to `main` by default, secret scan, README upkeep, `.gitignore` first, `.yaml` naming, Conventional Commits                                      |
 | `java`             | Java conventions: Java 25 LTS, `./mvnw`, records, `Optional`, constructor injection, validation, JBoss Logging, exceptions, `.editorconfig`, test naming             |
 | `markdown`         | Markdown conventions: summary-then-commands structure, aligned tables with alignment colons                                                                          |
-| `mkdocs`           | Zensical docs sites from `mkdocs.yaml`: `.venv`, assets layout, GitHub Pages deploy template, migrating from Material for MkDocs                                     |
 | `openshift`        | OpenShift Solution Architect answers: OpenShift 5 by default, grounded in the Red Hat documentation MCP server, then the web                                         |
 | `openshift-deploy` | OpenShift deployment: Kustomize base and dev/test/prod overlays, Route, health probes, config and secrets, Argo CD Applications, image promotion                     |
 | `quarkus`          | Quarkus projects: creation, extensions, health, `/api` REST root, profiles, dev services, Panache, Flyway/PostgreSQL, test data, Containerfile templates             |
@@ -43,6 +42,7 @@ ls -l ~/.claude/skills ~/.cursor/skills
 | `quarkus-rest`     | Quarkus REST APIs: Resource/Service/Repository layering, records, paging, `ErrorResponse` mappers, OpenAPI, `@RolesAllowed`, tested templates                        |
 | `red-hat-branding` | Red Hat brand standards: core palette, color families, information colors, typography, links; docs and Angular overlays only when requested                          |
 | `red-hat-slides`   | PowerPoint decks from the Red Hat standard template: YAML deck spec, bundled build script, slide types, editable architecture diagrams, content limits, visual check |
+| `zensical`         | Zensical docs sites from `zensical.toml`: `.venv`, assets layout, GitHub Pages deploy template, migrating from MkDocs                                                |
 
 ## Details
 
@@ -59,7 +59,7 @@ java ──► quarkus ──► quarkus-rest
               │
            angular ┄ (optional, when asked) ─► red-hat-branding
 
-markdown ──► mkdocs
+markdown ──► zensical
                   ┊ (optional, when asked)
          red-hat-branding
 
@@ -84,8 +84,8 @@ openshift-deploy (deploys images from containers, configured by quarkus)
 - `angular` stands on its own for any Angular code. Apps are not Red Hat branded by default.
 - `quarkus-quinoa` combines `quarkus`, `quarkus-rest` and `angular` for a Quarkus project that serves an Angular UI.
 - `markdown` applies to all Markdown writing.
-- `mkdocs` builds on `markdown` and owns Zensical docs sites (the successor to Material for MkDocs), the `mkdocs.yaml` and deploy workflow templates, and assets. Sites are not Red Hat branded by default.
-- `red-hat-branding` owns Red Hat colors, typography and brand CSS. Apply it only when the user asks (including overlaying an MkDocs site or Angular app).
+- `zensical` builds on `markdown` and owns Zensical docs sites (the successor to Material for MkDocs), the `zensical.toml` and deploy workflow templates, and assets. Sites are not Red Hat branded by default.
+- `red-hat-branding` owns Red Hat colors, typography and brand CSS. Apply it only when the user asks (including overlaying a Zensical docs site or Angular app).
 - `red-hat-slides` owns building PowerPoint decks from the Red Hat standard template with its bundled script, and defers to `red-hat-branding` for colors in custom content. The template `.pptx` is gitignored because this repository is public, so copy it into `red-hat-slides/assets/red-hat-standard-template.pptx` after cloning.
 - `containers` owns Podman, `Containerfile` and `.containerignore` naming, and Red Hat Hardened Image rules. `quarkus` and `ansible` build on it.
 - `ansible` owns Ansible project scaffolding, playbook/role conventions, FQCN usage, Vault secrets, linting, and Podman container modules. It follows `markdown` for documentation and `containers` for images.

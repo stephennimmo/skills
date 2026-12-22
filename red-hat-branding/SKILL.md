@@ -5,10 +5,10 @@ description: >-
   typography, and usage rules. Use when the user asks to Red Hat–brand something
   (docs sites, Angular apps, slides, diagrams, UI chrome); when they mention Red
   Hat branding, brand standards, Red Hat red, or Red Hat Text/Display/Mono. Do
-  not apply by default to MkDocs or Angular work.
+  not apply by default to Zensical docs sites or Angular work.
 ---
 
-Apply this skill only when the user asks for Red Hat branding (or clearly wants an artifact to look like Red Hat). Do not brand MkDocs sites, Angular apps, or other work by default.
+Apply this skill only when the user asks for Red Hat branding (or clearly wants an artifact to look like Red Hat). Do not brand docs sites, Angular apps, or other work by default.
 
 Use the official brand standards when creating branded documentation or related artifacts:
 
@@ -123,24 +123,26 @@ Fonts are open source (SIL). Prefer them over system defaults.
 - Do not change tracking; use the fonts' built-in spacing.
 - Prefer “and”; use `&` only when space is tight. Never `+` for “and”.
 
-## Docs sites (Zensical / Material for MkDocs)
+## Docs sites (Zensical)
 
-Only when the user asks to Red Hat–brand a docs site: follow the `mkdocs` skill for layout/config, then overlay brand fonts + CSS:
+Only when the user asks to Red Hat–brand a docs site: follow the `zensical` skill for layout/config, then overlay brand fonts + CSS:
 
-**`mkdocs.yaml` theme fonts:**
+**`zensical.toml` theme fonts and palette** (set `primary` and `accent` to `custom` in both existing palette entries, keeping their other keys):
 
-```yaml
-theme:
-  font:
-    text: Red Hat Text
-    code: Red Hat Mono
-  palette:
-    - scheme: default
-      primary: custom
-      accent: custom
-    - scheme: slate
-      primary: custom
-      accent: custom
+```toml
+[project.theme.font]
+text = "Red Hat Text"
+code = "Red Hat Mono"
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "custom"
+accent = "custom"
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "custom"
+accent = "custom"
 ```
 
 **`docs/assets/stylesheets/extra.css`:**
